@@ -1,109 +1,142 @@
 package org.firstinspires.ftc.teamcode.TeleOp;
-import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 
-import android.telecom.TelecomManager;
+import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 
 import com.bylazar.configurables.annotations.Configurable;
 import com.bylazar.telemetry.PanelsTelemetry;
-
-import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
+
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
-import com.qualcomm.robotcore.hardware.PIDCoefficients;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.Servo;
+
 @TeleOp
 @Configurable
 public class FlyWheelTuner extends OpMode {
+
     TelemetryManager panelsTelemetry;
 
     public DcMotorEx outtake;
+    public DcMotorEx outtake2;
     public DcMotorEx transfer;
-    public CRServo angler;
+
+    public Servo gate;
+    public Servo flower;
 
     public static double F = 0;
     public static double P = 150;
+    public static double myvelocity = 200;
 
-    double highVelocity = 720;
-    double lowVelocity = 700;
+
+
+    // Servo positions adjustable through Panels
+    public static double gatePosition = 0;
+    public static double flowerPosition = 0.5;
+
+
+
+    double highVelocity = 2000;
+    double lowVelocity = 1950;
 
     double targetVelocity = highVelocity;
 
     double[] stepSizes = {10.0, 1.0, 0.1, 0.001, 0.0001};
     int stepIndex = 1;
+
     @Override
     public void init() {
-        outtake = hardwareMap.get(DcMotorEx.class, "launcher");
-        transfer = hardwareMap.get(DcMotorEx.class,"transfer");
-        angler = hardwareMap.get(CRServo.class, "Angle");
-        outtake.setDirection(DcMotorSimple.Direction.REVERSE);
-        PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P , 0, 0, F);
-        outtake.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
-        telemetry.addLine("Init Complete");
-        panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
 
+        outtake = hardwareMap.get(DcMotorEx.class, "outtake");
+        outtake2 = hardwareMap.get(DcMotorEx.class, "outtake2");
+        transfer = hardwareMap.get(DcMotorEx.class, "transfer");
+
+        transfer.setDirection(DcMotorSimple.Direction.REVERSE);
+
+        flower = hardwareMap.get(Servo.class, "flower");
+        gate = hardwareMap.get(Servo.class, "gate");
+
+        PIDFCoefficients pidfCoefficients =
+                new PIDFCoefficients(P, 0, 0, F);
+
+        outtake.setPIDFCoefficients(
+                DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+
+        outtake2.setPIDFCoefficients(
+                DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+
+        telemetry.addLine("Init Complete");
+
+        panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
     }
 
     @Override
     public void loop() {
 
-        if(gamepad1.yWasPressed())
-        {
-            if(targetVelocity == highVelocity)
-            {
+        if (gamepad1.yWasPressed()) {
+            if (targetVelocity == highVelocity) {
                 targetVelocity = lowVelocity;
-            }
-            else {
+            } else {
                 targetVelocity = highVelocity;
             }
         }
 
-        if(gamepad1.bWasPressed())
-        {
+        if (gamepad1.bWasPressed()) {
             stepIndex = (stepIndex + 1) % stepSizes.length;
         }
 
-        if(gamepad1.dpadLeftWasPressed())
-        {
+        if (gamepad1.dpadLeftWasPressed()) {
             F -= stepSizes[stepIndex];
         }
-        if(gamepad1.dpadRightWasPressed())
-        {
+
+        if (gamepad1.dpadRightWasPressed()) {
             F += stepSizes[stepIndex];
         }
-        if(gamepad1.dpadUpWasPressed())
-        {
+
+        if (gamepad1.dpadUpWasPressed()) {
             P += stepSizes[stepIndex];
         }
-        if(gamepad1.dpadDownWasPressed())
-        {
+
+        if (gamepad1.dpadDownWasPressed()) {
             P -= stepSizes[stepIndex];
         }
-        if (gamepad1.right_bumper){
-            transfer.setVelocity(-1000);
-        }
-        if (gamepad1.a){
-            angler.setPower(1);
-        }
-        if (gamepad1.x){
-            angler.setPower(-1);
+
+        if (gamepad1.right_bumper) {
+            transfer.setVelocity(6000);
+        } else {
+            transfer.setPower(0);
         }
 
-        PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P , 0, 0, F);
-        outtake.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+        // Apply servo positions from Panels
+        flower.setPosition(flowerPosition);
+        gate.setPosition(gatePosition);
 
+        PIDFCoefficients pidfCoefficients =
+                new PIDFCoefficients(P, 0, 0, F);
 
-        outtake.setVelocity(targetVelocity);
+        outtake.setPIDFCoefficients(
+                DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
 
-        double velocity = outtake.getVelocity();
+        outtake2.setPIDFCoefficients(
+                DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
+
+        outtake.setVelocity(myvelocity);
+        outtake2.setVelocity(myvelocity);
+
+        double velocity =
+                outtake.getVelocity() + outtake2.getVelocity();
+
         double error = targetVelocity - velocity;
 
         panelsTelemetry.addData("Target Velocity", targetVelocity);
         panelsTelemetry.addData("Current Velocity", velocity);
+        panelsTelemetry.addData("Flower Position", flowerPosition);
+        panelsTelemetry.addData("Gate Position", gatePosition);
+
         telemetry.addData("Error", "%.2f", error);
         telemetry.addLine("-----------------------------");
         telemetry.addData("Tuning P", "%.4f (D-Pad U/D)", P);
@@ -111,7 +144,5 @@ public class FlyWheelTuner extends OpMode {
         telemetry.addData("Step Size", "%.4f (B Button)", stepSizes[stepIndex]);
 
         panelsTelemetry.update(telemetry);
-
-
     }
 }

@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Mechanisms;
+package org.firstinspires.ftc.teamcode.TeleOp;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
@@ -7,6 +7,8 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
+
+import org.firstinspires.ftc.teamcode.Mechanisms.DriveTrain2;
 
 @TeleOp
 public class Brogan extends OpMode {
@@ -17,7 +19,7 @@ public class Brogan extends OpMode {
 
     // ---------------------------------------------------------------
     // Auto-align (PD) gains. ALL START AT ZERO: tune them live.
-    // ---------------------------------------------------------------
+    // ----------------------------------------------------------------
     // kP: power per degree of error.
     //   HOW TO FIND IT: Put the robot ~5 ft from the target, offset so tx is about 10-15 deg.
     //   Hold left trigger and raise kP with D-Pad Right (use the big step first, then the
@@ -66,7 +68,7 @@ public class Brogan extends OpMode {
     // Example: {20, 24} aims at either tag 20 or tag 24 and ignores all others.
     // If two or more allowed tags are visible, the two closest to center are averaged
     // (aim at the midpoint). With one visible tag, it aims at that tag.
-    int[] TARGET_TAG_IDS = {};
+    int[] TARGET_TAG_IDS = {32,33,35,36};
 
     // Max age (ms) of a Limelight result before we ignore it
     static final long MAX_STALENESS_MS = 100;

@@ -75,8 +75,8 @@ public class RunRight extends OpMode {
     private Command autoRoutine() {
         return sequential(
                 instant(()-> angler.setPower(1)),
-                instant(()-> outtake.setVelocity(-764)),
-                Wait(4800),
+                instant(()-> outtake.setVelocity(-733)),
+                Wait(2800),
                 instant(()-> transfer.setPower(0.8)),
                 Wait(2000),
                 instant(()-> intake.setVelocity(1150)),
@@ -84,17 +84,10 @@ public class RunRight extends OpMode {
                 instant(()-> transfer.setPower(0)),
                 Wait(1000),
                 instant(()-> transfer.setPower(0.8)),
-                Wait(1000),
                 instant(()-> intake.setVelocity(1150)),
-                Wait(3000),
                 instant(()-> transfer.setPower(0)),
-                instant(()-> intake.setVelocity(1150)),
-                Wait(1000),
-                instant(()-> transfer.setPower(0)),
-                Wait(1000),
-                instant(()-> transfer.setPower(0.8)),
-                Wait(1000),
-                instant(()-> transfer.setPower(0)),
+                instant(()-> outtake.setVelocity(0)),
+
                 follow(follower, paths.path1()),
                 follow(follower, paths.path2())
 

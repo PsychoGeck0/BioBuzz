@@ -1,9 +1,10 @@
+
 package org.firstinspires.ftc.teamcode.TeleOp;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.CRServoImplEx;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -11,178 +12,202 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
-
-import java.util.PriorityQueue;
+import com.qualcomm.robotcore.hardware.Servo;
 
 @TeleOp
+@Configurable
+
 public class FieldCentricDrive extends LinearOpMode {
+
+    public static double outtake;
+    public static double outtake2;
+
+    // Drive tuning
+    public static double TURN_MULTIPLIER = 1.0;
+    public static double STRAFE_MULTIPLIER = 1.1;
+    public static double DEADZONE = 0.05;
+
+    private DcMotorEx outtakeMotor;
+    private DcMotorEx outtakeMotor2;
+    private DcMotorEx transfer;
+
+    private Servo gate;
+    private Servo flower;
 
     public void runOpMode() throws InterruptedException {
 
-        // Declare our motors
-        // Make sure your ID's match your configuration
+        // Drive motors
         DcMotor frontLeftMotor = hardwareMap.dcMotor.get("FrontLeftMotor");
         DcMotor backLeftMotor = hardwareMap.dcMotor.get("BackLeftMotor");
         DcMotor frontRightMotor = hardwareMap.dcMotor.get("FrontRightMotor");
         DcMotor backRightMotor = hardwareMap.dcMotor.get("BackRightMotor");
-        DcMotor intake = hardwareMap.dcMotor.get("intake");
-      DcMotorEx outtake = (DcMotorEx) hardwareMap.dcMotor.get( "launcher");
-      DcMotorEx transfer = (DcMotorEx) hardwareMap.dcMotor.get("transfer");
-        outtake.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        // Other motors
+        outtakeMotor = hardwareMap.get(DcMotorEx.class, "outtake");
+        outtakeMotor2 = hardwareMap.get(DcMotorEx.class, "outtake2");
+        transfer = hardwareMap.get(DcMotorEx.class, "transfer");
+
+        // Servos
+        gate = hardwareMap.get(Servo.class, "gate");
+        flower = hardwareMap.get(Servo.class, "flower");
+
+        // Motor modes
+        outtakeMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        outtakeMotor2.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         transfer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        CRServo angler = hardwareMap.crservo.get("Angle");
-        CRServoImplEx flower = (CRServoImplEx) hardwareMap.crservo.get("flower");
 
+        // Initial servo positions
+        gate.setPosition(0.2);
+        flower.setPosition(0.99);
 
+        // Drive motor directions
         frontLeftMotor.setDirection(DcMotor.Direction.REVERSE);
         frontRightMotor.setDirection(DcMotor.Direction.FORWARD);
         backLeftMotor.setDirection(DcMotor.Direction.REVERSE);
         backRightMotor.setDirection(DcMotor.Direction.FORWARD);
-        outtake.setDirection(DcMotorSimple.Direction.REVERSE);
 
+        outtakeMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        outtakeMotor2.setDirection(DcMotorSimple.Direction.REVERSE);
 
+        // Braking
         transfer.setZeroPowerBehavior(BRAKE);
         frontLeftMotor.setZeroPowerBehavior(BRAKE);
         frontRightMotor.setZeroPowerBehavior(BRAKE);
         backLeftMotor.setZeroPowerBehavior(BRAKE);
         backRightMotor.setZeroPowerBehavior(BRAKE);
-        intake.setZeroPowerBehavior(BRAKE);
-        outtake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        transfer.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
+        // Outtake PIDF (configure once)
+        outtakeMotor.setPIDFCoefficients(
+                DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(23, 0, 0, 0));
 
+        outtakeMotor2.setPIDFCoefficients(
+                DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(23, 0, 0, 0));
 
-
-
-        // Retrieve the IMU from the hardware map
+        // IMU
         IMU imu = hardwareMap.get(IMU.class, "imu");
-        // Adjust the orientation parameters to match your robot
-        IMU.Parameters parameters = new IMU.Parameters(new RevHubOrientationOnRobot(
-                RevHubOrientationOnRobot.LogoFacingDirection.LEFT,
-                RevHubOrientationOnRobot.UsbFacingDirection.UP));
-        // Without this, the REV Hub's orientation is assumed to be logo up / USB forward
+
+        IMU.Parameters parameters = new IMU.Parameters(
+                new RevHubOrientationOnRobot(
+                        RevHubOrientationOnRobot.LogoFacingDirection.BACKWARD,
+                        RevHubOrientationOnRobot.UsbFacingDirection.RIGHT));
+
         imu.initialize(parameters);
 
         waitForStart();
 
         if (isStopRequested()) return;
+
         while (opModeIsActive()) {
+
+            // Joystick inputs
             double y = -gamepad1.left_stick_y;
             double x = gamepad1.left_stick_x;
             double rx = gamepad1.right_stick_x;
-            boolean Pressed = gamepad2.a;
-            boolean bPressed = gamepad2.b;
-            double currentAngle = 0;
-            double currentAngle2 = currentAngle;
-            double step = 10;
-            double degreesPerPower = 360.0;
-            double descent = -10;
-            double currentFlowerAngle = 0;
-            double currentFlowerAngle2 = currentAngle;
-            double flowerStep = 30;
-            double flowerDegreesPerPower = 360.0;
-            double flowerDescent = -30;
 
+            // Deadzone
+            if (Math.abs(y) < DEADZONE) y = 0;
+            if (Math.abs(x) < DEADZONE) x = 0;
+            if (Math.abs(rx) < DEADZONE) rx = 0;
 
+            // Turn multiplier
+            rx *= TURN_MULTIPLIER;
 
-
-            if (gamepad2.left_bumper) {
-                intake.setPower(1.0); // Full intake
-
+            // Outtake controls
+            if (gamepad2.a) {
+                outtakeMotor.setVelocity(1720);
+                outtakeMotor2.setVelocity(1720);
             } else {
-                intake.setPower(0.0);
-
-            }
-            if (gamepad2.right_bumper)
-            {
-                outtake.setVelocity(1660); //Nectar
-            }
-            else if (gamepad2.b)
-            {
-                outtake.setVelocity(764); //Pollen
-            }
-            else {
-                outtake.setVelocity(0);
+                outtakeMotor.setVelocity(0);
+                outtakeMotor2.setVelocity(0);
             }
 
-            if (gamepad2.left_bumper) {
-                transfer.setVelocity(-400);
+            // Transfer controls
+            if (gamepad2.x) {
+                transfer.setPower(1.0);
+            } else {
+                transfer.setPower(0);
             }
 
-              else if (gamepad2.y){
-
-
-                  transfer.setVelocity(-1000);
-              }
-              else {
-                  transfer.setVelocity(0);
-              }
-
-
-
-
-            currentAngle += step;
-            double power = currentAngle / degreesPerPower;
-            degreesPerPower = 0.36;
-            currentAngle2 -= descent;
-            double power2 = currentAngle2/degreesPerPower;
-
-            currentFlowerAngle += flowerStep;
-            double powerF = currentFlowerAngle/flowerDegreesPerPower;
-            flowerDegreesPerPower = 0.36;
-            currentFlowerAngle2 = flowerDescent;
-            double power2F = currentFlowerAngle2/flowerDegreesPerPower;
-
-
-            if (gamepad2.dpad_up){
-                angler.setPower(1);
-
+            // Gate servo
+            if (gamepad2.b) {
+                gate.setPosition(0.99);
+            } else {
+                gate.setPosition(0.2);
             }
-            if (gamepad2.dpad_down){
-                angler.setPower(-1);
+
+            // Flower servo
+            if (gamepad2.dpad_down) {
+                flower.setPosition(0.01);
             }
-if (gamepad1.dpad_down){
-    flower.setPower(1);
-}
-if (gamepad1.dpad_up){
-    flower.setPower(-1);
-}
 
+            if (gamepad2.dpad_up) {
+                flower.setPosition(0.9);
+            }
 
-            // This button choice was made so that it is hard to hit on accident,
-            // it can be freely changed based on preference.
-            // The equivalent button is start on Xbox-style controllers.
+            // Reset heading
             if (gamepad1.options) {
                 imu.resetYaw();
             }
 
+            // Get robot heading
+            double botHeading =
+                    imu.getRobotYawPitchRollAngles()
+                            .getYaw(AngleUnit.RADIANS);
 
+            // Field-centric rotation
+            double rotX =
+                    x * Math.cos(-botHeading)
+                            - y * Math.sin(-botHeading);
 
-            double botHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
+            double rotY =
+                    x * Math.sin(-botHeading)
+                            + y * Math.cos(-botHeading);
 
-            // Rotate the movement direction counter to the bot's rotation
-            double rotX = x * Math.cos(-botHeading) - y * Math.sin(-botHeading);
-            double rotY = x * Math.sin(-botHeading) + y * Math.cos(-botHeading);
+            rotX *= STRAFE_MULTIPLIER;
 
-            rotX = rotX * 1.1;  // Counteract imperfect strafing
+            // BILDA 3606 Mecanum drive calculations
 
+            // Left and right slant wheel groups
+            double leftSlantPower = rotY + rotX;
+            double rightSlantPower = rotY - rotX;
 
-            double denominator = Math.max(Math.abs(rotY) + Math.abs(rotX) + Math.abs(rx), 1);
-            double frontLeftPower = (rotY + rotX + rx) / denominator;
-            double backLeftPower = (rotY - rotX + rx) / denominator;
-            double frontRightPower = (rotY - rotX - rx) / denominator;
-            double backRightPower = (rotY + rotX - rx) / denominator;
+            // Apply turning
+            double frontLeftPower = leftSlantPower + rx;
+            double backLeftPower = rightSlantPower + rx;
+            double frontRightPower = rightSlantPower - rx;
+            double backRightPower = leftSlantPower - rx;
 
-            frontLeftMotor.setPower(frontLeftPower);
-            backLeftMotor.setPower(backLeftPower);
-            frontRightMotor.setPower(frontRightPower);
-            backRightMotor.setPower(backRightPower);
-            outtake.setPIDFCoefficients(
-                    DcMotor.RunMode.RUN_USING_ENCODER,
-                    new PIDFCoefficients(299,0,0,0));
+            // Normalize powers
+            double denominator = Math.max(
+                    Math.abs(frontLeftPower),
+                    Math.max(
+                            Math.abs(backLeftPower),
+                            Math.max(
+                                    Math.abs(frontRightPower),
+                                    Math.abs(backRightPower)
+                            )
+                    )
+            );
 
+            if (denominator < 1) {
+                denominator = 1;
+            }
+
+            frontLeftMotor.setPower(frontLeftPower / denominator);
+            backLeftMotor.setPower(backLeftPower / denominator);
+            frontRightMotor.setPower(frontRightPower / denominator);
+            backRightMotor.setPower(backRightPower / denominator);
+
+            telemetry.addData("Heading", botHeading);
+            telemetry.addData("Turn Input", rx);
+            telemetry.addData("FL", frontLeftPower / denominator);
+            telemetry.addData("FR", frontRightPower / denominator);
+            telemetry.addData("BL", backLeftPower / denominator);
+            telemetry.addData("BR", backRightPower / denominator);
+            telemetry.update();
         }
     }
 }

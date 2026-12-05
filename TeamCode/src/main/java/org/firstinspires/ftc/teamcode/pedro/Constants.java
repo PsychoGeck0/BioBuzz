@@ -24,18 +24,22 @@ public class Constants {
         c.backLeftName.set("BackLeftMotor");
         c.backRightName.set("BackRightMotor");
         c.frontLeftDirection.set(DcMotorSimple.Direction.REVERSE);
-        c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);
-        c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
+        c.frontRightDirection.set(DcMotorSimple.Direction.REVERSE);
+        c.backLeftDirection.set(DcMotorSimple.Direction.FORWARD);
         c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
     });
+    //frontLeftMotor.setDirection(DcMotor.Direction.REVERSE);
+    //        frontRightMotor.setDirection(DcMotor.Direction.FORWARD);
+    //        backLeftMotor.setDirection(DcMotor.Direction.REVERSE);
+    //        backRightMotor.setDirection(DcMotor.Direction.FORWARD);
 
     // Replace with Pinpoint AutoTune output, including pod type, offsets and directions.
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("pinpoint");
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD);
-        c.xPodOffset.set(6.3009721650851995);
-        c.yPodOffset.set(-5.628032534141241);
-        c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+        c.xPodOffset.set(5.212441391832247);
+        c.yPodOffset.set(-2.199615568626584);
+        c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.globalDistanceUnit.set(DistanceUnit.INCH);
         c.offsetUnits.set(DistanceUnit.INCH);

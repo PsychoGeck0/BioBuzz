@@ -24,6 +24,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.Servo;
 
 
 // =========================
@@ -47,6 +48,8 @@ public class RunBlueV2 extends OpMode {
     private DcMotorEx outtake = null;
     private DcMotorEx intake = null;
     private DcMotor transfer = null;
+    private Servo gate;
+    private Servo flower;
     private double leftFrontPower;
     private double rightFrontPower;
     private double leftBackPower;
@@ -69,29 +72,12 @@ public class RunBlueV2 extends OpMode {
     // Same wait pattern as Redbb. Add, remove or change Wait(...) lines as needed.
     private Command autoRoutine() {
         return sequential(
-                instant(()-> angler.setPower(1)),
-                instant(()-> outtake.setVelocity(-778)),
-                Wait(4800),
+                instant(()-> outtake.setVelocity(1700)),
                 instant(()-> transfer.setPower(0.8)),
-                Wait(2000),
-                instant(()-> intake.setVelocity(1150)),
-                Wait(3000),
-                instant(()-> transfer.setPower(0)),
-                Wait(1000),
-                instant(()-> transfer.setPower(0.8)),
-              Wait(1000),
-                instant(()-> intake.setVelocity(1150)),
-                Wait(3000),
-                instant(()-> transfer.setPower(0)),
-                instant(()-> intake.setVelocity(1150)),
-                Wait(1000),
-                instant(()-> transfer.setPower(0)),
-                Wait(1000),
-                instant(()-> transfer.setPower(0.8)),
-                Wait(1000),
-                instant(()-> transfer.setPower(0)),
+                Wait(2800),
+             // instant(()-> gate.setPosition(?)),
                 follow(follower, paths.path1()),
-
+instant(()->flower.setPosition(0.2)),
 
 
 
@@ -140,6 +126,8 @@ public class RunBlueV2 extends OpMode {
         telemetry.addLine("Blue ready");
         telemetry.update();
         initDrivetrain(hardwareMap);
+        gate.setPosition(0.99);
+        flower.setPosition(0.99);
     }
 
     @Override
@@ -168,8 +156,8 @@ public class RunBlueV2 extends OpMode {
         outtake = hardwareMap.get(DcMotorEx.class, "launcher");
         transfer = hardwareMap.get(DcMotorEx.class, "transfer");
         angler = hardwareMap.get(CRServo.class, "Angle");
-
-
+flower = hardwareMap.get(Servo.class, "flower");
+gate = hardwareMap.get(Servo.class, "gate");
 
 
         // Drive directions
