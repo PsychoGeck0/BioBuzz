@@ -63,7 +63,7 @@ public class FieldCentricDrive extends LinearOpMode {
 
         // Drive motor directions
         frontLeftMotor.setDirection(DcMotor.Direction.REVERSE);
-        frontRightMotor.setDirection(DcMotor.Direction.FORWARD);
+        frontRightMotor.setDirection(DcMotor.Direction.REVERSE);
         backLeftMotor.setDirection(DcMotor.Direction.REVERSE);
         backRightMotor.setDirection(DcMotor.Direction.FORWARD);
 
@@ -133,7 +133,7 @@ public class FieldCentricDrive extends LinearOpMode {
 
             // Gate servo
             if (gamepad2.b) {
-                gate.setPosition(0.99);
+                gate.setPosition(0.34);
             } else {
                 gate.setPosition(0.2);
             }

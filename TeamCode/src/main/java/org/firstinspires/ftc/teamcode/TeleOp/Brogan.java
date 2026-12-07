@@ -1,11 +1,15 @@
 package org.firstinspires.ftc.teamcode.TeleOp;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.LLResultTypes;
+import com.qualcomm.hardware.limelightvision.LLResultTypes.FiducialResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.teamcode.Mechanisms.DriveTrain2;
@@ -13,245 +17,213 @@ import org.firstinspires.ftc.teamcode.Mechanisms.DriveTrain2;
 @TeleOp
 public class Brogan extends OpMode {
 
-    // Hardware
-    private Limelight3A limelight;
+    private static final int PIPELINE = 0;
+    private static final double TURN_GAIN = 0.015;
+    private static final double TURN_LIMIT = 0.25;
+    private static final double TURN_TOLERANCE_DEG = 1.0;
+
     private final DriveTrain2 drive = new DriveTrain2();
+    private boolean driveReady;
 
-    // ---------------------------------------------------------------
-    // Auto-align (PD) gains. ALL START AT ZERO: tune them live.
-    // ----------------------------------------------------------------
-    // kP: power per degree of error.
-    //   HOW TO FIND IT: Put the robot ~5 ft from the target, offset so tx is about 10-15 deg.
-    //   Hold left trigger and raise kP with D-Pad Right (use the big step first, then the
-    //   smaller ones). Stop when the robot turns toward the target briskly but starts to
-    //   wobble/oscillate around center, then back off ~20-30%. If it turns AWAY from the
-    //   target, the sign is wrong: change error = tx - goalX to goalX - tx.
-    double kP = 0;
-    // kD: power per (degree/second) of error change. Damps overshoot.
-    //   HOW TO FIND IT: Tune kP first. If the robot still overshoots or oscillates, raise kD
-    //   with D-Pad Up a little at a time until it settles smoothly without twitching.
-    //   If it gets jittery or noisy, kD is too high. Leave it at 0 if kP alone works.
-    double kD = 0;
-    // kS: minimum power needed to make the robot move at all (static friction).
-    //   HOW TO FIND IT: With kP set, notice if the robot stalls and hums just short of center.
-    //   Raise kS with Y until it creeps the last degree or two into tolerance, but not so
-    //   high that it jitters back and forth across center. Typical result is small.
-    double kS = 0;
-    double goalX = 0;            // target horizontal offset (0 = centered)
-    double angleTolerance = 0.4; // degrees; stop turning inside this
-    double maxRotate = 0.4;      // rotation power cap
+    private DcMotorEx outtake;
+    private DcMotorEx outtake2;
+    private DcMotorEx transfer;
 
-    double error = 0;
-    double lastError = 0;
-    double prevTime = 0;
+    private Servo gate;
+    private Servo flower;
+    private Servo angler;
+    private Limelight3A camera;
 
-    // ---------------------------------------------------------------
-    // Auto-angler. Servo pos = anglerOffset + anglerGain * ty.
-    // Gain of 0 means the servo is NOT commanded until you calibrate.
-    // ---------------------------------------------------------------
-    // HOW TO FIND BOTH (needs 2+ calibration shots):
-    //   1. Park at a close shot distance. Use the bumpers to set the servo to the position
-    //      that scores reliably. Hold left trigger (aimed at the target) and read ty from
-    //      telemetry. Write down: ty1, servoPos1.
-    //   2. Move to a far shot distance and repeat. Write down: ty2, servoPos2.
-    //   3. anglerGain   = (servoPos2 - servoPos1) / (ty2 - ty1)
-    //      anglerOffset = servoPos1 - anglerGain * ty1
-    //   Check a third distance in between; if it misses, the relationship isn't linear and
-    //   you should use a lookup table that interpolates between measured points instead.
-    // anglerOffset: servo position when ty = 0.
-    double anglerOffset = 0;
-    // anglerGain: change in servo position per degree of ty (can be negative).
-    double anglerGain = 0;
-
-    // AprilTag IDs the robot is allowed to aim at.
-    // Empty array {} = use whatever the Limelight picks as the primary target.
-    // Example: {20, 24} aims at either tag 20 or tag 24 and ignores all others.
-    // If two or more allowed tags are visible, the two closest to center are averaged
-    // (aim at the midpoint). With one visible tag, it aims at that tag.
-    int[] TARGET_TAG_IDS = {32,33,35,36};
-
-    // Max age (ms) of a Limelight result before we ignore it
-    static final long MAX_STALENESS_MS = 100;
-
-    double forward, strafe, rotate;
-    ElapsedTime timer = new ElapsedTime();
-
-    // Live tuning: B cycles step size, D-pad changes kP/kD, X/Y change kS
-    double[] stepSizes = {0.01, 0.001, 0.0001, 0.00001};
-    int stepIndex = 1;
-
-    boolean lastBState = false;
-    boolean lastXState = false;
-    boolean lastYState = false;
-    boolean lastDpadLeft = false;
-    boolean lastDpadRight = false;
-    boolean lastDpadUp = false;
-    boolean lastDpadDown = false;
+    private int lockedId = -1;
+    private boolean lastOptions;
+    private boolean lastRight;
+    private boolean lastLeft;
 
     @Override
     public void init() {
-        limelight = hardwareMap.get(Limelight3A.class, "limelight");
-        limelight.setPollRateHz(100);
-        limelight.pipelineSwitch(0);   // make sure pipeline 0 is set up in the Limelight web UI
-        limelight.start();
+        // DriveTrain2 initializes the wheels, the IMU, and the "Angle" servo.
+        drive.initFieldCentricDrive(hardwareMap);
+        driveReady = true;
+        angler = drive.anglerServo;
 
-        drive.initDrivetrain(hardwareMap);
+        // Each name maps to its own physical outtake motor.
+        outtake = outtakeMotor("outtake");
+        outtake2 = outtakeMotor("outtake2");
+
+        transfer = hardwareMap.get(DcMotorEx.class, "transfer");
+        transfer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        transfer.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+        gate = hardwareMap.get(Servo.class, "gate");
+        flower = hardwareMap.get(Servo.class, "flower");
+        gate.setPosition(0.46);
+        flower.setPosition(0.99);
+
+        camera = hardwareMap.get(Limelight3A.class, "limelight");
+        camera.setPollRateHz(100);
+        camera.pipelineSwitch(PIPELINE);
+        camera.start();
+    }
+
+    private DcMotorEx outtakeMotor(String name) {
+        DcMotorEx motor = hardwareMap.get(DcMotorEx.class, name);
+        motor.setDirection(DcMotorSimple.Direction.REVERSE);
+        motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        motor.setPIDFCoefficients(
+                DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(23, 0, 0, 0)
+        );
+        return motor;
     }
 
     @Override
-    public void start() {
-        timer.reset();
-        prevTime = timer.seconds();
+    public void init_loop() {
+        // Read the tag while the robot is stationary, before pressing Play.
+        FiducialResult tag = target(camera.getLatestResult());
+
+        if (tag == null) {
+            telemetry.addLine("No fresh allowed tag on pipeline 0");
+        } else {
+            telemetry.addData(
+                    "Tag / tx / ty", "%d / %.2f / %.2f",
+                    tag.getFiducialId(),
+                    tag.getTargetXDegrees(),
+                    tag.getTargetYDegrees()
+            );
+        }
+
+        reportAngler();
+        telemetry.update();
     }
 
     @Override
     public void loop() {
-        double now = timer.seconds();
-        double dT = now - prevTime;
+        if (gamepad1.options && !lastOptions) {
+            drive.resetHeading();
+        }
+        lastOptions = gamepad1.options;
 
-        // Manual driving inputs
-        forward = -gamepad1.left_stick_y;
-        strafe = gamepad1.left_stick_x;
-        rotate = gamepad1.right_stick_x;
+        double forward = deadzone(-gamepad1.left_stick_y);
+        double strafe = deadzone(gamepad1.left_stick_x);
+        double turn = deadzone(gamepad1.right_stick_x);
 
-        // 1. Auto-align + auto-angle while holding left trigger
+        // Hold gamepad 1's left trigger for horizontal AprilTag alignment.
         if (gamepad1.left_trigger > 0.3) {
-            double[] target = getTarget();   // {tx, ty} or null
+            FiducialResult tag = target(camera.getLatestResult());
+            turn = 0.0;
 
-            if (target != null) {
-                double tx = target[0];
-                double ty = target[1];
+            if (tag != null) {
+                lockedId = tag.getFiducialId();
+                double tx = tag.getTargetXDegrees();
 
-                // --- TURNING ---
-                // tx > 0 means target is to the right; positive rotate = clockwise.
-                // If the robot turns AWAY from the target, change this to goalX - tx.
-                error = tx - goalX;
-
-                if (Math.abs(error) < angleTolerance) {
-                    rotate = 0;
-                } else {
-                    double derivative = (dT > 0 && dT < 0.1) ? (error - lastError) / dT : 0;
-                    double out = kP * error + kD * derivative;
-                    out += Math.signum(out) * kS;
-                    rotate = Range.clip(out, -maxRotate, maxRotate);
+                if (Math.abs(tx) > TURN_TOLERANCE_DEG) {
+                    turn = Range.clip(TURN_GAIN * tx, -TURN_LIMIT, TURN_LIMIT);
                 }
 
-                lastError = error;
-                prevTime = now;
-
-                // --- ANGLING (only once calibrated) ---
-                if (anglerGain != 0) {
-                    double pos = Range.clip(anglerOffset + anglerGain * ty, 0.0, 1.0);
-                    drive.anglerServo.setPosition(pos);
-                    telemetry.addData("Angler Servo Pos", pos);
-                } else {
-                    telemetry.addLine("Angler not calibrated (anglerGain = 0)");
-                }
-
-                telemetry.addLine("AUTO ALIGN ACTIVE");
-                telemetry.addData("tx", tx);
-                telemetry.addData("ty", ty);
-                telemetry.addData("Rotate cmd", rotate);
+                telemetry.addData(
+                        "Tag / tx / ty", "%d / %.1f / %.1f",
+                        lockedId, tx, tag.getTargetYDegrees()
+                );
             } else {
-                // Lost target: reset derivative state so it doesn't spike on re-acquire
-                lastError = 0;
-                prevTime = now;
-                telemetry.addLine("AUTO ALIGN: No valid target");
+                telemetry.addData(
+                        "Waiting for tag",
+                        lockedId < 0 ? "any allowed" : Integer.toString(lockedId)
+                );
             }
         } else {
-            telemetry.addLine("MANUAL MODE");
-            lastError = 0;
-            prevTime = now;
+            lockedId = -1;
+        }
 
-            // Manual angler with bumpers
-            if (gamepad1.right_bumper) {
-                double newPos = Range.clip(drive.anglerServo.getPosition() + 0.01, 0.0, 1.0);
-                drive.anglerServo.setPosition(newPos);
-            } else if (gamepad1.left_bumper) {
-                double newPos = Range.clip(drive.anglerServo.getPosition() - 0.01, 0.0, 1.0);
-                drive.anglerServo.setPosition(newPos);
+        drive.driveFieldRelative(forward, strafe, turn);
+
+        // Gamepad 2's right trigger commands BOTH outtake motors.
+        double velocity = gamepad2.right_trigger > 0.05
+                ? drive.LAUNCHER_TARGET_VELOCITY : 0.0;
+
+        outtake.setVelocity(velocity);
+        outtake2.setVelocity(velocity);
+
+        transfer.setPower(gamepad2.left_trigger > 0.05 ? 1.0 : 0.0);
+        gate.setPosition(gamepad2.b ? 0.73 : 0.46);
+
+        if (gamepad2.dpad_up) {
+            flower.setPosition(0.90);
+        } else if (gamepad2.dpad_down) {
+            flower.setPosition(0.01);
+        }
+
+        // Gamepad 1 bumpers adjust the hood one step per press.
+        int step = (gamepad1.right_bumper && !lastRight ? 1 : 0)
+                - (gamepad1.left_bumper && !lastLeft ? 1 : 0);
+
+        if (angler != null && step != 0) {
+            double position = angler.getPosition();
+            if (Double.isFinite(position)) {
+                angler.setPosition(Range.clip(position + step * 0.01, 0.0, 1.0));
             }
         }
 
-        // 2. Live tuning
-        boolean currentB = gamepad1.b;
-        if (currentB && !lastBState) {
-            stepIndex = (stepIndex + 1) % stepSizes.length;
-        }
-        lastBState = currentB;
+        lastRight = gamepad1.right_bumper;
+        lastLeft = gamepad1.left_bumper;
 
-        if (gamepad1.dpad_left && !lastDpadLeft)   { kP = Math.max(0, kP - stepSizes[stepIndex]); }
-        lastDpadLeft = gamepad1.dpad_left;
-
-        if (gamepad1.dpad_right && !lastDpadRight) { kP += stepSizes[stepIndex]; }
-        lastDpadRight = gamepad1.dpad_right;
-
-        if (gamepad1.dpad_up && !lastDpadUp)       { kD += stepSizes[stepIndex]; }
-        lastDpadUp = gamepad1.dpad_up;
-
-        if (gamepad1.dpad_down && !lastDpadDown)   { kD = Math.max(0, kD - stepSizes[stepIndex]); }
-        lastDpadDown = gamepad1.dpad_down;
-
-        if (gamepad1.y && !lastYState)             { kS += stepSizes[stepIndex]; }
-        lastYState = gamepad1.y;
-
-        if (gamepad1.x && !lastXState)             { kS = Math.max(0, kS - stepSizes[stepIndex]); }
-        lastXState = gamepad1.x;
-
-        // Drive
-        drive.driveFieldRelative(forward, strafe, rotate);
-
-        // 3. Telemetry
-        telemetry.addLine("--------------------------------");
-        telemetry.addData("kP (D-Pad L/R)", "%.5f", kP);
-        telemetry.addData("kD (D-Pad U/D)", "%.5f", kD);
-        telemetry.addData("kS (X down / Y up)", "%.5f", kS);
-        telemetry.addData("Step size (B)", "%.5f", stepSizes[stepIndex]);
+        reportAngler();
+        telemetry.addData("Turn", turn);
         telemetry.update();
     }
 
-    /**
-     * Returns {tx, ty} for the target, or null if there is no fresh, valid one.
-     * If TARGET_TAG_IDS is not empty, only those AprilTags are considered. The two closest
-     * to the crosshair are used and the result is the midpoint of their tx/ty. If only one
-     * allowed tag is visible, that tag alone is used.
-     */
-    private double[] getTarget() {
-        LLResult result = limelight.getLatestResult();
-        if (result == null || !result.isValid() || result.getStaleness() > MAX_STALENESS_MS) {
+    private FiducialResult target(LLResult frame) {
+        if (frame == null || !frame.isValid()
+                || frame.getPipelineIndex() != PIPELINE
+                || frame.getStaleness() > 100) {
             return null;
         }
 
-        if (TARGET_TAG_IDS.length == 0) {
-            return new double[]{result.getTx(), result.getTy()};
-        }
+        FiducialResult nearest = null;
 
-        // Keep the two allowed tags closest to the crosshair
-        double[] first = null;    // closest
-        double[] second = null;   // second closest
-        for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
-            if (!isAllowedTag(tag.getFiducialId())) continue;
+        for (FiducialResult tag : frame.getFiducialResults()) {
+            int id = tag.getFiducialId();
+            if (id != 32 && id != 33 && id != 35 && id != 36) {
+                continue;
+            }
 
-            double[] cand = {tag.getTargetXDegrees(), tag.getTargetYDegrees()};
-            if (first == null || Math.abs(cand[0] - goalX) < Math.abs(first[0] - goalX)) {
-                second = first;
-                first = cand;
-            } else if (second == null || Math.abs(cand[0] - goalX) < Math.abs(second[0] - goalX)) {
-                second = cand;
+            double tx = tag.getTargetXDegrees();
+            double ty = tag.getTargetYDegrees();
+
+            if (!Double.isFinite(tx) || !Double.isFinite(ty)) {
+                continue;
+            }
+
+            if (id == lockedId) {
+                return tag;
+            }
+
+            if (lockedId < 0 && (nearest == null
+                    || Math.abs(tx) < Math.abs(nearest.getTargetXDegrees()))) {
+                nearest = tag;
             }
         }
 
-        if (first == null) return null;
-        if (second == null) return first;   // only one tag visible: aim at it
-
-        // Two tags visible: aim at the midpoint between them
-        return new double[]{(first[0] + second[0]) / 2.0, (first[1] + second[1]) / 2.0};
+        return nearest;
     }
 
-    private boolean isAllowedTag(int id) {
-        for (int allowed : TARGET_TAG_IDS) {
-            if (allowed == id) return true;
+    private double deadzone(double input) {
+        return Math.abs(input) < 0.05 ? 0.0 : input;
+    }
+
+    private void reportAngler() {
+        if (angler == null) {
+            telemetry.addLine("DriveTrain2 did not initialize anglerServo");
+        } else {
+            telemetry.addData("Angler command", angler.getPosition());
         }
-        return false;
     }
-}
+
+    @Override
+    public void stop() {
+        if (camera != null) camera.stop();
+        if (driveReady) drive.stopDrive();
+        if (transfer != null) transfer.setPower(0);
+        if (outtake != null) outtake.setPower(0);
+        if (outtake2 != null) outtake2.setPower(0);
+    }
+} // End of Brogan

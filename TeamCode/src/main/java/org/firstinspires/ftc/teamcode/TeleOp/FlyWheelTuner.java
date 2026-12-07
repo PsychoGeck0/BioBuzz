@@ -35,8 +35,8 @@ public class FlyWheelTuner extends OpMode {
 
 
     // Servo positions adjustable through Panels
-    public static double gatePosition = 0;
-    public static double flowerPosition = 0.5;
+    public static double gatePosition;
+    public static double flowerPosition;
 
 
 
