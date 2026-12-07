@@ -134,7 +134,7 @@ public class RunRedV2 extends OpMode {
         outtake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         outtake.setPIDFCoefficients(
                 DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(40, 0, 0, 12.5)
+                new PIDFCoefficients(23, 0, 0, 0)
         );
 
 

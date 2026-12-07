@@ -173,7 +173,7 @@ gate = hardwareMap.get(Servo.class, "gate");
 
         outtake.setPIDFCoefficients(
                 DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(299,0,0,0));
+                new PIDFCoefficients(23,0,0,0));
 
 
 
