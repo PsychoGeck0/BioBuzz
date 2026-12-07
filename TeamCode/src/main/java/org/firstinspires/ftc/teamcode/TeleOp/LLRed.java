@@ -15,7 +15,7 @@ import com.qualcomm.robotcore.util.Range;
 import org.firstinspires.ftc.teamcode.Mechanisms.DriveTrain2;
 
 @TeleOp
-public class Brogan extends OpMode {
+public class LLRed extends OpMode {
 
     private static final int PIPELINE = 0;
     private static final double TURN_GAIN = 0.015;
