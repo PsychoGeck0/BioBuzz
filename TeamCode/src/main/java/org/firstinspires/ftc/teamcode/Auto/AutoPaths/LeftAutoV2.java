@@ -13,7 +13,7 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-
+import static com.pedropathing.ivy.pedro.PedroCommands.hold;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "LeftAutoV2", group = "Autonomous")
@@ -56,7 +56,8 @@ public class LeftAutoV2 extends LinearOpMode {
                 follow(follower, path8()),
                 follow(follower, path9()),
                 follow(follower, path10()),
-                follow(follower, path11())
+                follow(follower, path11()),
+                hold(follower, point11)
         );
     }
 

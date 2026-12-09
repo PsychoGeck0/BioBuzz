@@ -13,7 +13,7 @@ import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-
+import static com.pedropathing.ivy.pedro.PedroCommands.hold;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "almost almost", group = "Autonomous")
@@ -58,7 +58,8 @@ public class almost extends LinearOpMode {
                 follow(follower, path9()),
                 follow(follower, path10()),
                 follow(follower, path11()),
-                follow(follower, path12())
+                follow(follower, path12()),
+                hold(follower, point12)
         );
     }
 

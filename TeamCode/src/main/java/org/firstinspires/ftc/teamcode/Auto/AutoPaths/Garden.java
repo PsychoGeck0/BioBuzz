@@ -4,6 +4,7 @@ import com.pedropathing.api.Paths;
 
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
+import static com.pedropathing.ivy.pedro.PedroCommands.hold;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Command;
@@ -58,7 +59,8 @@ public class Garden extends LinearOpMode {
                 follow(follower, path9()),
                 follow(follower, path10()),
                 follow(follower, path11()),
-                follow(follower, path12())
+                follow(follower, path12()),
+                hold(follower, point12)
         );
     }
 

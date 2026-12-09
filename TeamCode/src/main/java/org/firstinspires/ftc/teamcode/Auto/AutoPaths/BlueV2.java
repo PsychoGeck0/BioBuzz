@@ -5,6 +5,7 @@ import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
+import static com.pedropathing.ivy.pedro.PedroCommands.hold;
 import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
@@ -56,7 +57,8 @@ public class BlueV2 extends LinearOpMode {
                 follow(follower, path7()),
                 follow(follower, path8()),
                 follow(follower, path9()),
-                follow(follower, path10())
+                follow(follower, path10()),
+                hold(follower, point10)
         );
     }
 

@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.Auto.AutoPaths;
 import com.pedropathing.api.Paths;
 
 import com.pedropathing.api.PoseFactory;
+import static com.pedropathing.ivy.pedro.PedroCommands.hold;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
