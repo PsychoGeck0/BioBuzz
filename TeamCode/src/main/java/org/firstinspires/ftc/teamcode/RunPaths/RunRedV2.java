@@ -1,33 +1,30 @@
 package org.firstinspires.ftc.teamcode.RunPaths;
 
 import static com.pedropathing.api.Paths.curve;
+import static com.pedropathing.api.Paths.path;
 import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-import static com.pedropathing.ivy.pedro.PedroCommands.*;
-import static com.pedropathing.ivy.commands.Commands.*;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+
 import org.firstinspires.ftc.teamcode.Mechanisms.DriveTrain2;
 
 import  org.firstinspires.ftc.teamcode.Auto.AutoPaths.RedV2;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
-
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.Servo;
 
 
 // =========================
@@ -39,7 +36,7 @@ import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 // =========================
 
 
-@Autonomous(name = "RedV2", group = "Autonomous2")
+@Autonomous(name = "RunRedV2", group = "Autonomous1")
 
 public class RunRedV2 extends OpMode {
     public final int LAUNCHER_TARGET_VELOCITY = 1250;
@@ -49,14 +46,17 @@ public class RunRedV2 extends OpMode {
     private final DriveTrain2 driveTrain = new DriveTrain2();
 
     private DcMotorEx outtake = null;
-    private DcMotor intake = null;
+    private DcMotorEx outtake2 = null;
+    private DcMotorEx intake = null;
     private DcMotor transfer = null;
+    private Servo gate;
+    private Servo flower;
     private double leftFrontPower;
     private double rightFrontPower;
     private double leftBackPower;
     private double rightBackPower;
     private double intakePower;
-
+    private CRServo angler;
 
     // ---- Actions ----
     // For now this just waits. Put real mechanism code inside the instant(...) lines later.
@@ -73,11 +73,63 @@ public class RunRedV2 extends OpMode {
     // Same wait pattern as Redbb. Add, remove or change Wait(...) lines as needed.
     private Command autoRoutine() {
         return sequential(
-               follow(follower, paths.path1()),
+                instant(()-> outtake.setVelocity(1720)),
+                instant(()-> outtake2.setVelocity(1720)),
+                instant(()-> transfer.setPower(1)),
+                Wait(2800),
+                instant(()-> gate.setPosition(0.2)),
+                Wait(500),
+                instant(()-> outtake.setVelocity(0)),
+                instant(()-> outtake2.setVelocity(0)),
+                instant(()-> transfer.setPower(0)),
+                instant(()-> gate.setPosition(0)),
+                follow(follower, paths.path1()),
+
+
                 follow(follower, paths.path2()),
+                instant(()->flower.setPosition(0.2)),
+                Wait(400),
+                instant(()-> intake.setPower(1)),
+
+
                 follow(follower, paths.path3()),
+                Wait(1000),
                 follow(follower, paths.path4()),
-                follow(follower, paths.path5())
+
+                instant(()-> outtake.setVelocity(1720)),
+                instant(()-> outtake2.setVelocity(1720)),
+                instant(()-> transfer.setPower(1)),
+                Wait(2800),
+                instant(()-> gate.setPosition(0.2)),
+                Wait(500),
+                instant(()-> outtake.setVelocity(0)),
+                instant(()-> outtake2.setVelocity(0)),
+                instant(()-> transfer.setPower(0)),
+                instant(()-> gate.setPosition(0)),
+                instant(()->flower.setPosition(0.2)),
+
+
+                follow(follower, paths.path5()),
+                instant(()-> transfer.setPower(1)),
+                Wait(500),
+
+
+
+
+                follow(follower, paths.path6()),
+                instant(()-> outtake.setVelocity(1720)),
+                instant(()-> outtake2.setVelocity(1720)),
+                instant(()-> transfer.setPower(1)),
+                Wait(2800),
+                instant(()-> gate.setPosition(0.2)),
+                Wait(500),
+                instant(()-> outtake.setVelocity(0)),
+                instant(()-> outtake2.setVelocity(0)),
+                instant(()-> transfer.setPower(0)),
+                instant(()-> gate.setPosition(0)),
+
+                follow(follower, paths.path7())
+
         );
     }
 
@@ -87,9 +139,11 @@ public class RunRedV2 extends OpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(paths.start);
         follower.update();
-        telemetry.addLine("RedV2 Ready");
+        telemetry.addLine("Red ready");
         telemetry.update();
         initDrivetrain(hardwareMap);
+        gate.setPosition(0);
+        flower.setPosition(0.99);
     }
 
     @Override
@@ -114,29 +168,29 @@ public class RunRedV2 extends OpMode {
 
 
         // Other motors
-        intake = hardwareMap.get(DcMotor.class, "intake");
-        outtake = hardwareMap.get(DcMotorEx.class, "launcher");
+        intake = hardwareMap.get(DcMotorEx.class, "intake");
+        outtake = hardwareMap.get(DcMotorEx.class, "outtake");
+        outtake2 = hardwareMap.get(DcMotorEx.class, "outtake2");
         transfer = hardwareMap.get(DcMotorEx.class, "transfer");
-
-
+        angler = hardwareMap.get(CRServo.class, "Angle");
+        flower = hardwareMap.get(Servo.class, "flower");
+        gate = hardwareMap.get(Servo.class, "gate");
 
 
         // Drive directions
 
         transfer.setDirection(DcMotor.Direction.REVERSE);
 
+
         // Brake behavior
 
         intake.setZeroPowerBehavior(BRAKE);
         transfer.setZeroPowerBehavior(BRAKE);
 
-        // Launcher configuration
-        outtake.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
         outtake.setPIDFCoefficients(
                 DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(23, 0, 0, 0)
-        );
-
+                new PIDFCoefficients(23,0,0,0));
 
 
 

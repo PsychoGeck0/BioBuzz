@@ -34,14 +34,13 @@ public class Constants {
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("pinpoint");
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD);
-        c.xPodOffset.set(5.212441391832247);
-        c.yPodOffset.set(-2.199615568626584);
+        c.xPodOffset.set(4.9286960992287465);
+        c.yPodOffset.set(2.9773558969572775);
         c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
-        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED );
+        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
         c.globalDistanceUnit.set(DistanceUnit.INCH);
         c.offsetUnits.set(DistanceUnit.INCH);
     });
-
     // Library defaults are a starting point; replace with Foresight AutoTune output.
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {

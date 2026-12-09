@@ -46,6 +46,7 @@ public class RunBlueV2 extends OpMode {
     private final DriveTrain2 driveTrain = new DriveTrain2();
 
     private DcMotorEx outtake = null;
+    private DcMotorEx outtake2 = null;
     private DcMotorEx intake = null;
     private DcMotor transfer = null;
     private Servo gate;
@@ -72,47 +73,62 @@ public class RunBlueV2 extends OpMode {
     // Same wait pattern as Redbb. Add, remove or change Wait(...) lines as needed.
     private Command autoRoutine() {
         return sequential(
-                instant(()-> outtake.setVelocity(1700)),
-                instant(()-> transfer.setPower(0.8)),
-                Wait(2800),
-             // instant(()-> gate.setPosition(?)),
+                instant(()-> outtake.setVelocity(1705)),
+                instant(()-> outtake2.setVelocity(1705)),
+                instant(()-> transfer.setPower(1)),
+                Wait(1300),
+             instant(()-> gate.setPosition(0)),
+                Wait(2000),
+                instant(()-> outtake.setVelocity(0)),
+                instant(()-> outtake2.setVelocity(0)),
+                instant(()-> transfer.setPower(0)),
+                instant(()-> gate.setPosition(0.1)),
                 follow(follower, paths.path1()),
-instant(()->flower.setPosition(0.2)),
-
-
-
 
 
                 follow(follower, paths.path2()),
-                instant(()-> intake.setPower(1)),
+                instant(()->flower.setPosition(0.2)),
+                Wait(400),
+                instant(()-> transfer.setPower(1)),
 
 
                 follow(follower, paths.path3()),
 
                 follow(follower, paths.path4()),
-                instant(()-> outtake.setVelocity(-782)),
-                Wait(2000),
-                instant(()-> transfer.setPower(1)),
-                //add lower flower
-                Wait(800),
-//add lower hood
-                instant(()-> outtake.setVelocity(0)),
-                instant(()-> transfer.setPower(0)),
-
-                instant(() -> intake.setPower(1)),
-                Wait(800),
-                instant(() -> intake.setPower(0)),
-                instant(()-> outtake.setVelocity(-782)),
-                Wait(2000),
-
                 follow(follower, paths.path5()),
-                instant(()-> transfer.setPower(1)),
-                Wait(800),
-
-
                 follow(follower, paths.path6()),
-                //add transfer when built
-                follow(follower, paths.path7())
+                instant(()->flower.setPosition(1)),
+
+
+
+                follow(follower, paths.path7()),
+                instant(()-> outtake.setVelocity(1705)),
+                instant(()-> outtake2.setVelocity(1705)),
+                instant(()-> transfer.setPower(1)),
+                Wait(1300),
+                instant(()-> gate.setPosition(0)),
+                Wait(2000),
+                instant(()-> outtake.setVelocity(0)),
+                instant(()-> outtake2.setVelocity(0)),
+                instant(()-> gate.setPosition(0.1)),
+                instant(()->flower.setPosition(0.2)),
+                instant(()-> transfer.setPower(1)),
+                Wait(400),
+                follow(follower, paths.path8()),
+                Wait(800),
+                follow(follower, paths.path9()),
+                instant(()->flower.setPosition(1)),
+                instant(()-> outtake.setVelocity(1705)),
+                instant(()-> outtake2.setVelocity(1705)),
+                instant(()-> transfer.setPower(1)),
+                Wait(1300),
+                instant(()-> gate.setPosition(0)),
+                Wait(2000),
+                instant(()-> outtake.setVelocity(0)),
+                instant(()-> outtake2.setVelocity(0)),
+                instant(()-> transfer.setPower(0)),
+                instant(()-> gate.setPosition(0.1)),
+                follow(follower, paths.path10())
 
         );
     }
@@ -126,7 +142,7 @@ instant(()->flower.setPosition(0.2)),
         telemetry.addLine("Blue ready");
         telemetry.update();
         initDrivetrain(hardwareMap);
-        gate.setPosition(0.99);
+        gate.setPosition(0.1);
         flower.setPosition(0.99);
     }
 
@@ -153,7 +169,8 @@ instant(()->flower.setPosition(0.2)),
 
         // Other motors
         intake = hardwareMap.get(DcMotorEx.class, "intake");
-        outtake = hardwareMap.get(DcMotorEx.class, "launcher");
+        outtake = hardwareMap.get(DcMotorEx.class, "outtake");
+        outtake2 = hardwareMap.get(DcMotorEx.class, "outtake2");
         transfer = hardwareMap.get(DcMotorEx.class, "transfer");
         angler = hardwareMap.get(CRServo.class, "Angle");
 flower = hardwareMap.get(Servo.class, "flower");
@@ -173,7 +190,10 @@ gate = hardwareMap.get(Servo.class, "gate");
 
         outtake.setPIDFCoefficients(
                 DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(23,0,0,0));
+                new PIDFCoefficients(23.3,0,0,0.01));
+        outtake2.setPIDFCoefficients(
+                DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(23.3,0,0,0.01));
 
 
 
