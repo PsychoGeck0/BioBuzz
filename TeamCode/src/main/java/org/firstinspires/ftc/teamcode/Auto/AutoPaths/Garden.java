@@ -24,7 +24,7 @@ public class Garden extends LinearOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees().mirrorX(70.75);
 
-    private final Pose start = poseFactory.of(56, 8, 90);
+    public final Pose start = poseFactory.of(56, 8, 90);
     private final Pose path1 = poseFactory.of(10.7906, 23.6381, -90);
     private final Pose path1Control1 = poseFactory.of(63.3402, 43.4063, 0);
     private final Pose point2 = poseFactory.of(9.9436, 9.7275, -90);
