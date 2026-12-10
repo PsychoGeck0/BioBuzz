@@ -13,22 +13,19 @@ import com.pedropathing.ivy.Scheduler;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
-
+import org.firstinspires.ftc.teamcode.Auto.AutoPaths.LeftAuto;
 import org.firstinspires.ftc.teamcode.Mechanisms.DriveTrain2;
 
 import  org.firstinspires.ftc.teamcode.Auto.AutoPaths.LeftAuto;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 
-import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
-
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.hardware.Servo;
 
 
 // =========================
@@ -50,8 +47,11 @@ public class RunLeft extends OpMode {
     private final DriveTrain2 driveTrain = new DriveTrain2();
 
     private DcMotorEx outtake = null;
+    private DcMotorEx outtake2 = null;
     private DcMotorEx intake = null;
     private DcMotor transfer = null;
+    private Servo gate;
+    private Servo flower;
     private double leftFrontPower;
     private double rightFrontPower;
     private double leftBackPower;
@@ -74,26 +74,65 @@ public class RunLeft extends OpMode {
     // Same wait pattern as Redbb. Add, remove or change Wait(...) lines as needed.
     private Command autoRoutine() {
         return sequential(
-                instant(()-> angler.setPower(1)),
-                instant(()-> outtake.setVelocity(-738)),
-                Wait(2800),
-                instant(()-> transfer.setPower(0.8)),
+                instant(()-> outtake.setVelocity(1705)),
+                instant(()-> outtake2.setVelocity(1705)),
+                instant(()-> transfer.setPower(1)),
+                Wait(1300),
+                instant(()-> gate.setPosition(0)),
                 Wait(2000),
-                instant(()-> intake.setVelocity(-1150)),
-                Wait(2000),
+                instant(()-> outtake.setVelocity(0)),
+                instant(()-> outtake2.setVelocity(0)),
                 instant(()-> transfer.setPower(0)),
-                Wait(1000),
-                instant(()-> transfer.setPower(0.8)),
-                instant(()-> intake.setVelocity(1150)),
-                Wait(1000),
-                instant(()-> transfer.setPower(0)),
-                instant(()-> outtake.setPower(0)),
-                instant(()-> intake.setVelocity(0)),
+                instant(()-> gate.setPosition(0.1)),
                 follow(follower, paths.path1()),
-                follow(follower, paths.path2())
+                instant(()-> transfer.setPower(1)),
+
+                follow(follower, paths.path2()),
+                Wait(400),
 
 
+                follow(follower, paths.path3()),
+                Wait(400),
+                follow(follower, paths.path4()),
+                Wait(400),
+                follow(follower, paths.path5()),
+                instant(()-> outtake.setVelocity(1705)),
+                instant(()-> outtake2.setVelocity(1705)),
+                instant(()-> transfer.setPower(1)),
+                Wait(1300),
+                instant(()-> gate.setPosition(0)),
+                Wait(2000),
+                instant(()-> outtake.setVelocity(0)),
+                instant(()-> outtake2.setVelocity(0)),
+                instant(()-> gate.setPosition(0.1)),
 
+                follow(follower, paths.path6()),
+                instant(()->flower.setPosition(0.1)),
+
+                Wait(400),
+
+                follow(follower, paths.path7()),
+                Wait(400),
+                follow(follower, paths.path8()),
+                Wait(800),
+                follow(follower, paths.path9()),
+                Wait(400),
+
+                follow(follower, paths.path10()),
+                instant(()->flower.setPosition(1)),
+                follow(follower, paths.path11()),
+                instant(()-> outtake.setVelocity(1705)),
+                instant(()-> outtake2.setVelocity(1705)),
+                instant(()-> transfer.setPower(1)),
+                Wait(1300),
+                instant(()-> gate.setPosition(0)),
+                Wait(2000),
+                instant(()-> outtake.setVelocity(0)),
+                instant(()-> outtake2.setVelocity(0)),
+                instant(()-> transfer.setPower(0)),
+                instant(()-> gate.setPosition(0.1)),
+                follow(follower, paths.path11())
+               
         );
     }
 
@@ -106,6 +145,8 @@ public class RunLeft extends OpMode {
         telemetry.addLine("Blue ready");
         telemetry.update();
         initDrivetrain(hardwareMap);
+        gate.setPosition(0.1);
+        flower.setPosition(0.99);
     }
 
     @Override
@@ -131,11 +172,12 @@ public class RunLeft extends OpMode {
 
         // Other motors
         intake = hardwareMap.get(DcMotorEx.class, "intake");
-        outtake = hardwareMap.get(DcMotorEx.class, "launcher");
+        outtake = hardwareMap.get(DcMotorEx.class, "outtake");
+        outtake2 = hardwareMap.get(DcMotorEx.class, "outtake2");
         transfer = hardwareMap.get(DcMotorEx.class, "transfer");
         angler = hardwareMap.get(CRServo.class, "Angle");
-
-
+        flower = hardwareMap.get(Servo.class, "flower");
+        gate = hardwareMap.get(Servo.class, "gate");
 
 
         // Drive directions
@@ -151,7 +193,10 @@ public class RunLeft extends OpMode {
 
         outtake.setPIDFCoefficients(
                 DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(23,0,0,0));
+                new PIDFCoefficients(23.3,0,0,0.01));
+        outtake2.setPIDFCoefficients(
+                DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(23.3,0,0,0.01));
 
 
 

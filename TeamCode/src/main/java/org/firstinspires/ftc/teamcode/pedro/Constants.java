@@ -29,9 +29,22 @@ public class Constants {
         c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
         c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
     });
+/*
+    public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
+        c.name.set("pinpoint");
+        c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD);
+        c.xPodOffset.set(5.053354548657035);
+        c.yPodOffset.set(3.67818772317732);
+        c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        c.globalDistanceUnit.set(DistanceUnit.INCH);
+        c.offsetUnits.set(DistanceUnit.INCH);
+    });
+*/
 
     // Replace with Pinpoint AutoTune output, including pod type, offsets and directions.
-    public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
+// old pinpoint
+       public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("pinpoint");
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD);
         c.xPodOffset.set(4.9286960992287465);
@@ -42,7 +55,7 @@ public class Constants {
         c.offsetUnits.set(DistanceUnit.INCH);
     });
     // Library defaults are a starting point; replace with Foresight AutoTune output.
-    public static ForesightConfig foresightConfig = new ForesightConfig(
+   public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
                 Controller primaryTranslationalForward = Controller.proportional(0.24301486388558605);
                 Controller secondaryTranslationalForward = Controller.proportional(0.08978749872896895);
@@ -67,7 +80,31 @@ public class Constants {
                 c.naturalStrafeDeceleration.set(62.76051571763347);
             }
     );
+   /* public static ForesightConfig foresightConfig = new ForesightConfig(
+            c -> {
+                Controller primaryTranslationalForward = Controller.proportional(0.24939118728618803);
+                Controller secondaryTranslationalForward = Controller.proportional(0.09214337984699222);
+                Controller primaryTranslationalLateral = Controller.proportional(1.4846243521347708);
+                Controller secondaryTranslationalLateral = Controller.proportional(0.548529028220498);
 
+                c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
+                c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
+
+                c.coast.set(Controller.proportionalFeedforward(0.02904192472740647));
+                c.brake.set(Controller.proportionalFeedforward(0.024685636018295497));
+
+                c.headingFeedback.set(Controller.proportional(4.549093859068928));
+                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.04414743539881016, 0.005870721547163246));
+
+                c.linearBrakeCoefficients.set(Matrix.diag(0.05846669787912817, 0.05141343177911807));
+                c.quadraticBrakeCoefficients.set(Matrix.diag(0.0015729432193553445, 0.0017104551271458295));
+
+                c.maxAchievableForwardVelocity.set(52.51105841572568);
+                c.maxAchievableStrafeVelocity.set(42.596208118388056);
+                c.naturalForwardDeceleration.set(65.83540961523302);
+                c.naturalStrafeDeceleration.set(68.307632873153);
+            }
+    );*/
     public static Follower create(HardwareMap h) {
         return new Follower(
                 new PinpointLocalizer(h, localizerConfig),

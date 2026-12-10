@@ -106,14 +106,19 @@ public class FlyWheelTuner extends OpMode {
         }
 
         if (gamepad1.right_bumper) {
-            transfer.setVelocity(6000);
+            transfer.setVelocity(2750);
         } else {
             transfer.setPower(0);
+        }
+        if (gamepad1.b){
+            gate.setPosition(0);
+        }
+        else {
+            gate.setPosition(0.1);
         }
 
         // Apply servo positions from Panels
         flower.setPosition(flowerPosition);
-        gate.setPosition(gatePosition);
 
         PIDFCoefficients pidfCoefficients =
                 new PIDFCoefficients(P, 0, 0, F);
@@ -135,7 +140,7 @@ public class FlyWheelTuner extends OpMode {
         panelsTelemetry.addData("Target Velocity", targetVelocity);
         panelsTelemetry.addData("Current Velocity", velocity);
         panelsTelemetry.addData("Flower Position", flowerPosition);
-        panelsTelemetry.addData("Gate Position", gatePosition);
+
 
         telemetry.addData("Error", "%.2f", error);
         telemetry.addLine("-----------------------------");

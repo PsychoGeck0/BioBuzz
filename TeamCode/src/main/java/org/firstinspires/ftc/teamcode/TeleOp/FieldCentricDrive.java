@@ -22,7 +22,10 @@ public class FieldCentricDrive extends LinearOpMode {
 
     public static double outtake;
     public static double outtake2;
-
+    public static volatile double P = 150;
+    public static volatile double F = 0;
+    private double appliedP;
+    private double appliedF;
     // Drive tuning
     public static double TURN_MULTIPLIER = 1.0;
     public static double STRAFE_MULTIPLIER = 1.1;
@@ -58,7 +61,7 @@ public class FieldCentricDrive extends LinearOpMode {
         transfer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         // Initial servo positions
-        gate.setPosition(0.2);
+        gate.setPosition(0.1);
         flower.setPosition(0.99);
 
         // Drive motor directions
@@ -67,8 +70,7 @@ public class FieldCentricDrive extends LinearOpMode {
         backLeftMotor.setDirection(DcMotor.Direction.REVERSE);
         backRightMotor.setDirection(DcMotor.Direction.FORWARD);
 
-        outtakeMotor.setDirection(DcMotorSimple.Direction.REVERSE);
-        outtakeMotor2.setDirection(DcMotorSimple.Direction.REVERSE);
+        transfer.setDirection(DcMotorSimple.Direction.REVERSE);
 
         // Braking
         transfer.setZeroPowerBehavior(BRAKE);
@@ -80,11 +82,11 @@ public class FieldCentricDrive extends LinearOpMode {
         // Outtake PIDF (configure once)
         outtakeMotor.setPIDFCoefficients(
                 DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(23, 0, 0, 0));
+                new PIDFCoefficients(23.3, 0, 0, 0.01));
 
         outtakeMotor2.setPIDFCoefficients(
                 DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(23, 0, 0, 0));
+                new PIDFCoefficients(23.3, 0, 0, 0.01));
 
         // IMU
         IMU imu = hardwareMap.get(IMU.class, "imu");
@@ -117,8 +119,8 @@ public class FieldCentricDrive extends LinearOpMode {
 
             // Outtake controls
             if (gamepad2.a) {
-                outtakeMotor.setVelocity(1720);
-                outtakeMotor2.setVelocity(1720);
+                outtakeMotor.setVelocity(1250);
+                outtakeMotor2.setVelocity(1250);
             } else {
                 outtakeMotor.setVelocity(0);
                 outtakeMotor2.setVelocity(0);
@@ -133,18 +135,19 @@ public class FieldCentricDrive extends LinearOpMode {
 
             // Gate servo
             if (gamepad2.b) {
-                gate.setPosition(0.34);
-            } else {
-                gate.setPosition(0.2);
+                gate.setPosition(0);
+            } else
+            {
+                gate.setPosition(0.1);
             }
 
             // Flower servo
             if (gamepad2.dpad_down) {
-                flower.setPosition(0.01);
+                flower.setPosition(0.15);
             }
 
             if (gamepad2.dpad_up) {
-                flower.setPosition(0.9);
+                flower.setPosition(0.99);
             }
 
             // Reset heading

@@ -5,7 +5,6 @@ import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
-import static com.pedropathing.ivy.pedro.PedroCommands.hold;
 import com.pedropathing.paths.Path;
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.Scheduler;
@@ -29,14 +28,14 @@ public class BlueV2 extends LinearOpMode {
     private final Pose point2Start = poseFactory.of(30.7463, 13.7485, 90);
     private final Pose point2 = poseFactory.of(29.9297, 46.8194, 90);
     private final Pose point3Start = poseFactory.of(29.9297, 46.8194, 180);
-    private final Pose point3 = poseFactory.of(9.9731, 46.8389, 180);
-    private final Pose point4 = poseFactory.of(30.1078, 46.4244, 178.8208);
-    private final Pose point5Start = poseFactory.of(30.1078, 46.4244, 180);
-    private final Pose point5 = poseFactory.of(8.0971, 46.7849, 180);
-    private final Pose point6 = poseFactory.of(27.8586, 47.0611, -179.1994);
-    private final Pose point7Start = poseFactory.of(27.8586, 47.0611, 180);
+    private final Pose point3 = poseFactory.of(10.6795, 62.9094, 180);
+    private final Pose point4 = poseFactory.of(19.3353, 62.6715, 178.4258);
+    private final Pose point5Start = poseFactory.of(19.3353, 62.6715, 180);
+    private final Pose point5 = poseFactory.of(10.5695, 62.8554, 180);
+    private final Pose point6 = poseFactory.of(19.735, 62.955, -179.3775);
+    private final Pose point7Start = poseFactory.of(19.735, 62.955, 180);
     private final Pose point7 = poseFactory.of(59.1474, 117.7214, 270);
-    private final Pose point7Control1 = poseFactory.of(13.2296, 140.431, 0);
+    private final Pose point7Control1 = poseFactory.of(0, 136.3692, 0);
     private final Pose point8Start = poseFactory.of(59.1474, 117.7214, 90);
     private final Pose point8 = poseFactory.of(46.7818, 132.2366, 90);
     private final Pose point9Start = poseFactory.of(46.7818, 132.2366, 90);
@@ -57,8 +56,7 @@ public class BlueV2 extends LinearOpMode {
                 follow(follower, path7()),
                 follow(follower, path8()),
                 follow(follower, path9()),
-                follow(follower, path10()),
-                hold(follower, point10)
+                follow(follower, path10())
         );
     }
 
