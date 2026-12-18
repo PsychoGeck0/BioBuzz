@@ -3,7 +3,7 @@ package org.firstinspires.ftc.teamcode.TeleOp;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 
-import com.bylazar.configurables.annotations.Configurable;
+
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.IMU;
@@ -15,8 +15,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
-@TeleOp
-@Configurable
+@TeleOp (name = "FieldCentricDrive")
 
 public class FieldCentricDrive extends LinearOpMode {
 
@@ -62,7 +61,7 @@ public class FieldCentricDrive extends LinearOpMode {
 
         // Initial servo positions
         gate.setPosition(0.1);
-        flower.setPosition(0.99);
+
 
         // Drive motor directions
         frontLeftMotor.setDirection(DcMotor.Direction.REVERSE);
@@ -70,7 +69,7 @@ public class FieldCentricDrive extends LinearOpMode {
         backLeftMotor.setDirection(DcMotor.Direction.REVERSE);
         backRightMotor.setDirection(DcMotor.Direction.FORWARD);
 
-        transfer.setDirection(DcMotorSimple.Direction.REVERSE);
+        transfer.setDirection(DcMotor.Direction.FORWARD);
 
         // Braking
         transfer.setZeroPowerBehavior(BRAKE);
@@ -82,11 +81,12 @@ public class FieldCentricDrive extends LinearOpMode {
         // Outtake PIDF (configure once)
         outtakeMotor.setPIDFCoefficients(
                 DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(23.3, 0, 0, 0.01));
+                new PIDFCoefficients(60, 0, 0, 27.2998));
 
         outtakeMotor2.setPIDFCoefficients(
                 DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(23.3, 0, 0, 0.01));
+                new PIDFCoefficients(60, 0, 0, 27.2998));
+
 
         // IMU
         IMU imu = hardwareMap.get(IMU.class, "imu");
@@ -118,17 +118,20 @@ public class FieldCentricDrive extends LinearOpMode {
             rx *= TURN_MULTIPLIER;
 
             // Outtake controls
-            if (gamepad2.a) {
-                outtakeMotor.setVelocity(1250);
-                outtakeMotor2.setVelocity(1250);
+            if (gamepad2.left_bumper) {
+                outtakeMotor.setVelocity(750);
+                outtakeMotor2.setVelocity(750);
             } else {
                 outtakeMotor.setVelocity(0);
                 outtakeMotor2.setVelocity(0);
             }
 
             // Transfer controls
-            if (gamepad2.x) {
-                transfer.setPower(1.0);
+            if (gamepad2.right_bumper) {
+                transfer.setPower(1);
+            }
+            else if (gamepad2.x) {
+                transfer.setPower(-1);
             } else {
                 transfer.setPower(0);
             }

@@ -29,8 +29,8 @@ public class FlyWheelTuner extends OpMode {
     public Servo flower;
 
     public static double F = 0;
-    public static double P = 150;
-    public static double myvelocity = 200;
+    public static double P = 0;
+    public static double myvelocity = 0;
 
 
 
@@ -40,8 +40,8 @@ public class FlyWheelTuner extends OpMode {
 
 
 
-    double highVelocity = 2000;
-    double lowVelocity = 1950;
+    double highVelocity = 800;
+    double lowVelocity = 600;
 
     double targetVelocity = highVelocity;
 
@@ -62,7 +62,7 @@ public class FlyWheelTuner extends OpMode {
 
         PIDFCoefficients pidfCoefficients =
                 new PIDFCoefficients(P, 0, 0, F);
-
+        transfer.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         outtake.setPIDFCoefficients(
                 DcMotor.RunMode.RUN_USING_ENCODER, pidfCoefficients);
 
@@ -106,7 +106,7 @@ public class FlyWheelTuner extends OpMode {
         }
 
         if (gamepad1.right_bumper) {
-            transfer.setVelocity(2750);
+            transfer.setPower(1);
         } else {
             transfer.setPower(0);
         }

@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.Auto.AutoPaths;
 
 import com.pedropathing.api.Paths;
-import static com.pedropathing.ivy.pedro.PedroCommands.hold;
+
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
@@ -16,29 +16,24 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "RedV2", group = "Autonomous")
-public class RedV2 extends LinearOpMode {
+@Autonomous(name = "ShootTwo", group = "Autonomous")
+public class ShootTwo extends LinearOpMode {
 
     private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    public final Pose start = poseFactory.of(58.8256, 9.0596, 90);
-    private final Pose path1 = poseFactory.of(22.976, 14.9847, 90);
-    private final Pose point2Start = poseFactory.of(22.976, 14.9847, 90);
-    private final Pose point2 = poseFactory.of(24.6519, 46.017, 90);
-    private final Pose point3Start = poseFactory.of(24.6519, 46.017, 180);
-    private final Pose point3 = poseFactory.of(12.4453, 46.2791, 180);
-    private final Pose point4Start = poseFactory.of(12.4453, 46.2791, 180);
-    private final Pose point4 = poseFactory.of(59.7176, 119.0717, 270);
-    private final Pose point4Control1 = poseFactory.of(27.0318, 115.3935, 0);
-    private final Pose point5Start = poseFactory.of(59.7176, 119.0717, 180);
-    private final Pose point5 = poseFactory.of(46.31, 129.9694, 90);
-    private final Pose point6Start = poseFactory.of(46.31, 129.9694, 90);
-    private final Pose point6 = poseFactory.of(58.659, 120.057, 270);
-    private final Pose point6Control1 = poseFactory.of(27.2704, 111.4353, 0);
-    private final Pose point7 = poseFactory.of(7.9128, 107.1806, -0.321);
-    private final Pose point7Control1 = poseFactory.of(22.0547, 107.1013, 0);
+    public final Pose start = poseFactory.of(56, 8, 90);
+    private final Pose path1 = poseFactory.of(25.9782, 47.8321, 180);
+    private final Pose point2 = poseFactory.of(13.7368, 61.644, 180);
+    private final Pose point3 = poseFactory.of(20.2437, 61.5644, 179.2986);
+    private final Pose point4 = poseFactory.of(14.0398, 61.6231, 180);
+    private final Pose point5 = poseFactory.of(20.6931, 61.6384, -179.8682);
+    private final Pose point6 = poseFactory.of(60.0828, 8.5527, 90);
+    private final Pose point6Control1 = poseFactory.of(11.0318, 18.489, 0);
+    private final Pose point7Start = poseFactory.of(60.0828, 8.5527, 90);
+    private final Pose point7 = poseFactory.of(0, 97.0349, 0);
+    private final Pose point7Control1 = poseFactory.of(29.4905, 14.204, 0);
 
     // Autonomous routine
     public Command autoRoutine() {
@@ -85,26 +80,26 @@ public class RedV2 extends LinearOpMode {
     }
 
     public Path path2() {
-        return Paths.line(point2Start, point2).linear(point2Start, point2);
+        return Paths.line(path1, point2).constant(point2);
     }
 
     public Path path3() {
-        return Paths.line(point3Start, point3).linear(point3Start, point3);
+        return Paths.line(point2, point3).reverseTangent();
     }
 
     public Path path4() {
-        return Paths.curve(point4Start, point4Control1, point4).linear(point4Start, point4);
+        return Paths.line(point3, point4).constant(point4);
     }
 
     public Path path5() {
-        return Paths.line(point5Start, point5).linear(point5Start, point5);
+        return Paths.line(point4, point5).reverseTangent();
     }
 
     public Path path6() {
-        return Paths.curve(point6Start, point6Control1, point6).linear(point6Start, point6);
+        return Paths.curve(point5, point6Control1, point6).constant(point6);
     }
 
     public Path path7() {
-        return Paths.curve(point6, point7Control1, point7).reverseTangent();
+        return Paths.curve(point7Start, point7Control1, point7).linear(point7Start, point7);
     }
 }

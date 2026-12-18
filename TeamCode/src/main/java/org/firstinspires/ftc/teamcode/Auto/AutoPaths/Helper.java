@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.RunPaths;
+package org.firstinspires.ftc.teamcode.Auto.AutoPaths;
 
 import com.pedropathing.api.Paths;
 
@@ -16,25 +16,21 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "Testy", group = "Autonomous")
-public class Test extends LinearOpMode {
+@Autonomous(name = "Helper", group = "Autonomous")
+public class Helper extends LinearOpMode {
 
     private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(56, 8, 90);
-    private final Pose path1 = poseFactory.of(55.6812, 23.5836, 90);
-    private final Pose point2Start = poseFactory.of(55.6812, 23.5836, 90);
-    private final Pose point2 = poseFactory.of(69.4529, 23.4281, 90);
-    private final Pose point3 = poseFactory.of(69.4979, 12.8294, 90.2435);
+    public final Pose start = poseFactory.of(62.7108, 134.6215, 270);
+    private final Pose point1 = poseFactory.of(2.4724, 112.9324, 0);
+    private final Pose point1Control1 = poseFactory.of(70.9113, 95.0952, 0);
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                follow(follower, path1()),
-                follow(follower, path2()),
-                follow(follower, path3())
+                follow(follower, path1())
         );
     }
 
@@ -66,14 +62,6 @@ public class Test extends LinearOpMode {
     }
 
     public Path path1() {
-        return Paths.line(start, path1).linear(start, path1);
-    }
-
-    public Path path2() {
-        return Paths.line(point2Start, point2).linear(point2Start, point2);
-    }
-
-    public Path path3() {
-        return Paths.line(point2, point3).reverseTangent();
+        return Paths.curve(start, point1Control1, point1).linear(start, point1);
     }
 }

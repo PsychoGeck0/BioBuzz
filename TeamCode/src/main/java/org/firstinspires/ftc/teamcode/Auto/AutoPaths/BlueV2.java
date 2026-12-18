@@ -16,7 +16,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "BlueV2", group = "Autonomous")
+@Autonomous
 public class BlueV2 extends LinearOpMode {
 
     private Follower follower;
@@ -28,21 +28,27 @@ public class BlueV2 extends LinearOpMode {
     private final Pose point2Start = poseFactory.of(30.7463, 13.7485, 90);
     private final Pose point2 = poseFactory.of(29.9297, 46.8194, 90);
     private final Pose point3Start = poseFactory.of(29.9297, 46.8194, 180);
-    private final Pose point3 = poseFactory.of(10.6795, 62.9094, 180);
-    private final Pose point4 = poseFactory.of(19.3353, 62.6715, 178.4258);
+    private final Pose point3 = poseFactory.of(13.1519, 62.7328, 180);
+    private final Pose point4 = poseFactory.of(19.3353, 62.6715, 179.4324);
     private final Pose point5Start = poseFactory.of(19.3353, 62.6715, 180);
-    private final Pose point5 = poseFactory.of(10.5695, 62.8554, 180);
-    private final Pose point6 = poseFactory.of(19.735, 62.955, -179.3775);
+    private final Pose point5 = poseFactory.of(13.2185, 63.032, 180);
+    private final Pose point6 = poseFactory.of(19.735, 62.955, 179.3229);
     private final Pose point7Start = poseFactory.of(19.735, 62.955, 180);
-    private final Pose point7 = poseFactory.of(59.1474, 117.7214, 270);
+    private final Pose point7 = poseFactory.of(62.3262, 134.1451, 270);
     private final Pose point7Control1 = poseFactory.of(0, 136.3692, 0);
-    private final Pose point8Start = poseFactory.of(59.1474, 117.7214, 90);
-    private final Pose point8 = poseFactory.of(46.7818, 132.2366, 90);
-    private final Pose point9Start = poseFactory.of(46.7818, 132.2366, 90);
-    private final Pose point9 = poseFactory.of(59.1154, 117.7695, 270);
+    private final Pose point7Control2 = poseFactory.of(81.8015, 100.7212, 0);
+    private final Pose point8Start = poseFactory.of(62.3262, 134.1451, 270);
+    private final Pose point8 = poseFactory.of(55.082, 122.1704, 270);
+    private final Pose point9Start = poseFactory.of(55.082, 122.1704, 270);
+    private final Pose point9 = poseFactory.of(46.5769, 131.3676, 90);
     private final Pose point9Control1 = poseFactory.of(58.342, 104.9944, 0);
-    private final Pose point10Start = poseFactory.of(59.1154, 117.7695, 0);
-    private final Pose point10 = poseFactory.of(7.4657, 107.8966, 0);
+    private final Pose point10 = poseFactory.of(46.0865, 123.7126, 90);
+    private final Pose point11 = poseFactory.of(46.0952, 131.8294, 90);
+    private final Pose point12Start = poseFactory.of(46.0952, 131.8294, 90);
+    private final Pose point12 = poseFactory.of(62.0348, 133.6801, 270);
+    private final Pose point12Control1 = poseFactory.of(63.7613, 75.0661, 0);
+    private final Pose point13 = poseFactory.of(10.0602, 117.1081, 270);
+    private final Pose point13Control1 = poseFactory.of(73.1567, 109.1454, 0);
 
     // Autonomous routine
     public Command autoRoutine() {
@@ -56,7 +62,10 @@ public class BlueV2 extends LinearOpMode {
                 follow(follower, path7()),
                 follow(follower, path8()),
                 follow(follower, path9()),
-                follow(follower, path10())
+                follow(follower, path10()),
+                follow(follower, path11()),
+                follow(follower, path12()),
+                follow(follower, path13())
         );
     }
 
@@ -112,7 +121,7 @@ public class BlueV2 extends LinearOpMode {
     }
 
     public Path path7() {
-        return Paths.curve(point7Start, point7Control1, point7).linear(point7Start, point7);
+        return Paths.curve(point7Start, point7Control1, point7Control2, point7).linear(point7Start, point7);
     }
 
     public Path path8() {
@@ -124,6 +133,18 @@ public class BlueV2 extends LinearOpMode {
     }
 
     public Path path10() {
-        return Paths.line(point10Start, point10).linear(point10Start, point10);
+        return Paths.line(point9, point10).constant(point10);
+    }
+
+    public Path path11() {
+        return Paths.line(point10, point11).constant(point11);
+    }
+
+    public Path path12() {
+        return Paths.curve(point12Start, point12Control1, point12).linear(point12Start, point12);
+    }
+
+    public Path path13() {
+        return Paths.curve(point12, point13Control1, point13).constant(point13);
     }
 }

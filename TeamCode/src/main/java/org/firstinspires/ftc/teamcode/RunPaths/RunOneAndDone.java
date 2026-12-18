@@ -15,10 +15,10 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.Mechanisms.DriveTrain2;
 
+import  org.firstinspires.ftc.teamcode.Auto.AutoPaths.OneAndDone;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 
-import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -35,27 +35,27 @@ import com.qualcomm.robotcore.hardware.Servo;
 // =========================
 
 
-@Autonomous(name = "almost", group = "Autonomous1")
+@Autonomous
 
-public class Runalmost extends OpMode {
+public class RunOneAndDone extends OpMode {
     public final int LAUNCHER_TARGET_VELOCITY = 1250;
     public final int LAUNCHER_MIN_VELOCITY = 1200;
     private Follower follower;
-    private final org.firstinspires.ftc.teamcode.Auto.AutoPaths.almost paths = new org.firstinspires.ftc.teamcode.Auto.AutoPaths.almost();
+    private final OneAndDone paths = new OneAndDone();
     private final DriveTrain2 driveTrain = new DriveTrain2();
 
     private DcMotorEx outtake = null;
     private DcMotorEx outtake2 = null;
-    private DcMotorEx intake = null;
-    private DcMotor transfer = null;
+
+    private DcMotorEx transfer = null;
     private Servo gate;
     private Servo flower;
     private double leftFrontPower;
     private double rightFrontPower;
     private double leftBackPower;
     private double rightBackPower;
-    private double intakePower;
-    private CRServo angler;
+
+
 
     // ---- Actions ----
     // For now this just waits. Put real mechanism code inside the instant(...) lines later.
@@ -72,64 +72,19 @@ public class Runalmost extends OpMode {
     // Same wait pattern as Redbb. Add, remove or change Wait(...) lines as needed.
     private Command autoRoutine() {
         return sequential(
-                instant(()-> outtake.setVelocity(1705)),
-                instant(()-> outtake2.setVelocity(1705)),
-                instant(()-> transfer.setPower(1)),
-                Wait(1300),
+                instant(()-> outtake.setVelocity(887)),
+                instant(()-> outtake2.setVelocity(887)),
+                instant(()-> transfer.setVelocity(2750)),
+                Wait(1400),
                 instant(()-> gate.setPosition(0)),
-                Wait(2000),
+                Wait(1100),
                 instant(()-> outtake.setVelocity(0)),
                 instant(()-> outtake2.setVelocity(0)),
                 instant(()-> transfer.setPower(0)),
                 instant(()-> gate.setPosition(0.1)),
-                follow(follower, paths.path1()),
+                follow(follower, paths.path1())
 
 
-                follow(follower, paths.path2()),
-                instant(()->flower.setPosition(0.2)),
-                Wait(400),
-                instant(()-> transfer.setPower(1)),
-
-
-                follow(follower, paths.path3()),
-
-                follow(follower, paths.path4()),
-                follow(follower, paths.path5()),
-                follow(follower, paths.path6()),
-                instant(()->flower.setPosition(1)),
-
-
-
-                follow(follower, paths.path7()),
-                instant(()-> outtake.setVelocity(1705)),
-                instant(()-> outtake2.setVelocity(1705)),
-                instant(()-> transfer.setPower(1)),
-                Wait(1300),
-                instant(()-> gate.setPosition(0)),
-                Wait(2000),
-                instant(()-> outtake.setVelocity(0)),
-                instant(()-> outtake2.setVelocity(0)),
-                instant(()-> gate.setPosition(0.1)),
-                instant(()->flower.setPosition(0.2)),
-                instant(()-> transfer.setPower(1)),
-                Wait(400),
-                follow(follower, paths.path8()),
-                Wait(800),
-                follow(follower, paths.path9()),
-                instant(()->flower.setPosition(1)),
-                instant(()-> outtake.setVelocity(1705)),
-                instant(()-> outtake2.setVelocity(1705)),
-                instant(()-> transfer.setPower(1)),
-                Wait(1300),
-                instant(()-> gate.setPosition(0)),
-                Wait(2000),
-                instant(()-> outtake.setVelocity(0)),
-                instant(()-> outtake2.setVelocity(0)),
-                instant(()-> transfer.setPower(0)),
-                instant(()-> gate.setPosition(0.1)),
-                follow(follower, paths.path10()),
-                follow(follower, paths.path11()),
-                follow(follower, paths.path12())
         );
     }
 
@@ -168,11 +123,11 @@ public class Runalmost extends OpMode {
 
 
         // Other motors
-        intake = hardwareMap.get(DcMotorEx.class, "intake");
+
         outtake = hardwareMap.get(DcMotorEx.class, "outtake");
         outtake2 = hardwareMap.get(DcMotorEx.class, "outtake2");
         transfer = hardwareMap.get(DcMotorEx.class, "transfer");
-        angler = hardwareMap.get(CRServo.class, "Angle");
+
         flower = hardwareMap.get(Servo.class, "flower");
         gate = hardwareMap.get(Servo.class, "gate");
 
@@ -182,18 +137,16 @@ public class Runalmost extends OpMode {
         transfer.setDirection(DcMotor.Direction.REVERSE);
 
 
-        // Brake behavior
 
-        intake.setZeroPowerBehavior(BRAKE);
         transfer.setZeroPowerBehavior(BRAKE);
 
 
         outtake.setPIDFCoefficients(
                 DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(23.3,0,0,0.01));
+                new PIDFCoefficients(157,0,0,13));
         outtake2.setPIDFCoefficients(
                 DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(23.3,0,0,0.01));
+                new PIDFCoefficients(157,0,0,13));
 
 
 

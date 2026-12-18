@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Auto.AutoPaths;
+package org.firstinspires.ftc.teamcode.RunPaths;
 
 import com.pedropathing.api.Paths;
 import com.pedropathing.api.PoseFactory;

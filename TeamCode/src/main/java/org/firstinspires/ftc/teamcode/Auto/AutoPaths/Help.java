@@ -16,28 +16,25 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "TestttT", group = "Autonomous")
-public class tEST extends LinearOpMode {
+@Autonomous
+public class Help extends LinearOpMode {
 
     private Follower follower;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(59.3554, 8.3532, 90);
-    private final Pose path1 = poseFactory.of(29.3335, 61.6069, 180);
-    private final Pose point2 = poseFactory.of(7.8553, 60.9803, 180);
-    private final Pose point3 = poseFactory.of(29.7362, 61.4507, 180);
-    private final Pose point4 = poseFactory.of(8.1805, 61.2761, 180);
-    private final Pose point5 = poseFactory.of(29.4614, 61.716, 180);
+    public final Pose start = poseFactory.of(9.731, 129.5002, 90);
+    private final Pose path1 = poseFactory.of(62.181, 118.4718, 270);
+    private final Pose point2 = poseFactory.of(59.8028, 133.1057, 270);
+    private final Pose point3 = poseFactory.of(8.7609, 116.1499, 270);
+    private final Pose point3Control1 = poseFactory.of(63.8353, 98.8197, 0);
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
                 follow(follower, path1()),
                 follow(follower, path2()),
-                follow(follower, path3()),
-                follow(follower, path4()),
-                follow(follower, path5())
+                follow(follower, path3())
         );
     }
 
@@ -69,7 +66,7 @@ public class tEST extends LinearOpMode {
     }
 
     public Path path1() {
-        return Paths.line(start, path1).linear(start, path1);
+        return Paths.line(start, path1).constant(path1);
     }
 
     public Path path2() {
@@ -77,14 +74,6 @@ public class tEST extends LinearOpMode {
     }
 
     public Path path3() {
-        return Paths.line(point2, point3).constant(point3);
-    }
-
-    public Path path4() {
-        return Paths.line(point3, point4).constant(point4);
-    }
-
-    public Path path5() {
-        return Paths.line(point4, point5).constant(point5);
+        return Paths.curve(point2, point3Control1, point3).constant(point3);
     }
 }

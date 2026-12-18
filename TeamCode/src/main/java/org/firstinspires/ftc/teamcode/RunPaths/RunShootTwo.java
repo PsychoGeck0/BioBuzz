@@ -15,7 +15,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.teamcode.Mechanisms.DriveTrain2;
 
-import  org.firstinspires.ftc.teamcode.Auto.AutoPaths.RedV2;
+import  org.firstinspires.ftc.teamcode.Auto.AutoPaths.ShootTwo;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 
@@ -36,27 +36,27 @@ import com.qualcomm.robotcore.hardware.Servo;
 // =========================
 
 
-@Autonomous(name = "RunRedV2", group = "Autonomous1")
+@Autonomous
 
-public class RunRedV2 extends OpMode {
+public class RunShootTwo extends OpMode {
     public final int LAUNCHER_TARGET_VELOCITY = 1250;
     public final int LAUNCHER_MIN_VELOCITY = 1200;
     private Follower follower;
-    private final RedV2 paths = new RedV2();
+    private final ShootTwo paths = new ShootTwo();
     private final DriveTrain2 driveTrain = new DriveTrain2();
 
     private DcMotorEx outtake = null;
     private DcMotorEx outtake2 = null;
-    private DcMotorEx intake = null;
-    private DcMotor transfer = null;
+
+    private DcMotorEx transfer = null;
     private Servo gate;
     private Servo flower;
     private double leftFrontPower;
     private double rightFrontPower;
     private double leftBackPower;
     private double rightBackPower;
-    private double intakePower;
-    private CRServo angler;
+
+
 
     // ---- Actions ----
     // For now this just waits. Put real mechanism code inside the instant(...) lines later.
@@ -73,62 +73,40 @@ public class RunRedV2 extends OpMode {
     // Same wait pattern as Redbb. Add, remove or change Wait(...) lines as needed.
     private Command autoRoutine() {
         return sequential(
-                instant(()-> outtake.setVelocity(1720)),
-                instant(()-> outtake2.setVelocity(1720)),
-                instant(()-> transfer.setPower(1)),
-                Wait(2800),
-                instant(()-> gate.setPosition(0.2)),
-                Wait(500),
+                instant(()-> outtake.setVelocity(830)),
+                instant(()-> outtake2.setVelocity(830)),
+                instant(()-> transfer.setVelocity(2750)),
+                Wait(1400),
+                instant(()-> gate.setPosition(0)),
+                Wait(1100),
                 instant(()-> outtake.setVelocity(0)),
                 instant(()-> outtake2.setVelocity(0)),
                 instant(()-> transfer.setPower(0)),
-                instant(()-> gate.setPosition(0)),
+                instant(()-> gate.setPosition(0.1)),
                 follow(follower, paths.path1()),
-
-
+                instant(()-> flower.setPosition(0.15)),
                 follow(follower, paths.path2()),
-                instant(()->flower.setPosition(0.2)),
+                instant(()-> transfer.setVelocity(2750)),
                 Wait(400),
-                instant(()-> intake.setPower(1)),
-
 
                 follow(follower, paths.path3()),
-                Wait(1000),
                 follow(follower, paths.path4()),
-
-                instant(()-> outtake.setVelocity(1720)),
-                instant(()-> outtake2.setVelocity(1720)),
-                instant(()-> transfer.setPower(1)),
-                Wait(2800),
-                instant(()-> gate.setPosition(0.2)),
-                Wait(500),
-                instant(()-> outtake.setVelocity(0)),
-                instant(()-> outtake2.setVelocity(0)),
-                instant(()-> transfer.setPower(0)),
-                instant(()-> gate.setPosition(0)),
-                instant(()->flower.setPosition(0.2)),
-
-
                 follow(follower, paths.path5()),
-                instant(()-> transfer.setPower(1)),
-                Wait(500),
-
-
-
-
+                instant(()-> transfer.setVelocity(0)),
                 follow(follower, paths.path6()),
-                instant(()-> outtake.setVelocity(1720)),
-                instant(()-> outtake2.setVelocity(1720)),
-                instant(()-> transfer.setPower(1)),
-                Wait(2800),
-                instant(()-> gate.setPosition(0.2)),
-                Wait(500),
+                instant(()-> flower.setPosition(0.99)),
+                instant(()-> outtake.setVelocity(830)),
+                instant(()-> outtake2.setVelocity(830)),
+                instant(()-> transfer.setVelocity(2750)),
+                Wait(1400),
+                instant(()-> gate.setPosition(0)),
+                Wait(1100),
                 instant(()-> outtake.setVelocity(0)),
                 instant(()-> outtake2.setVelocity(0)),
                 instant(()-> transfer.setPower(0)),
-                instant(()-> gate.setPosition(0)),
-
+                instant(()-> gate.setPosition(0.1)),
                 follow(follower, paths.path7())
+
 
         );
     }
@@ -139,10 +117,10 @@ public class RunRedV2 extends OpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(paths.start);
         follower.update();
-        telemetry.addLine("Red ready");
+        telemetry.addLine("Blue ready");
         telemetry.update();
         initDrivetrain(hardwareMap);
-        gate.setPosition(0);
+        gate.setPosition(0.1);
         flower.setPosition(0.99);
     }
 
@@ -168,11 +146,11 @@ public class RunRedV2 extends OpMode {
 
 
         // Other motors
-        intake = hardwareMap.get(DcMotorEx.class, "intake");
+
         outtake = hardwareMap.get(DcMotorEx.class, "outtake");
         outtake2 = hardwareMap.get(DcMotorEx.class, "outtake2");
         transfer = hardwareMap.get(DcMotorEx.class, "transfer");
-        angler = hardwareMap.get(CRServo.class, "Angle");
+
         flower = hardwareMap.get(Servo.class, "flower");
         gate = hardwareMap.get(Servo.class, "gate");
 
@@ -182,15 +160,16 @@ public class RunRedV2 extends OpMode {
         transfer.setDirection(DcMotor.Direction.REVERSE);
 
 
-        // Brake behavior
 
-        intake.setZeroPowerBehavior(BRAKE);
         transfer.setZeroPowerBehavior(BRAKE);
 
 
         outtake.setPIDFCoefficients(
                 DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(23,0,0,0));
+                new PIDFCoefficients(155,0,0,13));
+        outtake2.setPIDFCoefficients(
+                DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(155,0,0,13));
 
 
 
