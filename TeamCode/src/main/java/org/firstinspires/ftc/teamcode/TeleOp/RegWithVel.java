@@ -17,6 +17,14 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 
+//Correction=Ad^2+Bd+C a quad  b lin c constant
+/*
+for gamepad1
+a-bottom
+y-top
+b-autoaim
+x-velocity
+ */
 @TeleOp(name = "RegWithVel")
 public class RegWithVel extends LinearOpMode {
 
@@ -139,7 +147,7 @@ public class RegWithVel extends LinearOpMode {
 
     private double regressionCorrection(
             double distance, boolean topSide) {
-
+// for you NEWBIES ? is if and : is else
         double a = topSide
                 ? TOP_REGRESSION_A
                 : BOTTOM_REGRESSION_A;
@@ -429,7 +437,7 @@ public class RegWithVel extends LinearOpMode {
                     );
                 }
             }
-
+//clip is clamping
             if (shooterActive) {
 
                 outtakeMotor.setVelocity(targetVelocity);
@@ -490,7 +498,7 @@ public class RegWithVel extends LinearOpMode {
             if (gamepad2.dpad_up) {
                 flower.setPosition(0.99);
             }
-
+//THANK THE LORDS I FOUND THE LINE
             if (gamepad1.options) {
                 imu.resetYaw();
             }
