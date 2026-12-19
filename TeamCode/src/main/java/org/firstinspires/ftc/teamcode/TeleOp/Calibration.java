@@ -270,29 +270,6 @@ public class Calibration extends LinearOpMode {
             telemetry.addData("Current Heading",
                     "%.2f degrees", fieldHeading);
 
-            telemetry.addData("Raw IMU Heading",
-                    "%.2f degrees", rawHeading);
-
-            telemetry.addLine("=== SHOOTER ===");
-
-            telemetry.addData("Target Velocity",
-                    "%.2f", targetVelocity);
-
-            telemetry.addData("Outtake 1",
-                    "%.2f", outtake);
-
-            telemetry.addData("Outtake 2",
-                    "%.2f", outtake2);
-
-            telemetry.addData("Minimum Velocity",
-                    "%.2f", Min);
-
-            telemetry.addData("Maximum Velocity",
-                    "%.2f", Max);
-
-            telemetry.addData("Shooter Ready", shooterReady);
-            telemetry.addData("Gate", gate.getPosition());
-            telemetry.addData("Transfer", transfer.getPower());
 
             telemetry.update();
         }
