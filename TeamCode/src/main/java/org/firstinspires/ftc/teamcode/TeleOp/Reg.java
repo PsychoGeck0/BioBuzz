@@ -470,7 +470,7 @@ public class Reg extends LinearOpMode {
             backRightMotor.setPower(
                     backRightPower / denominator);
 
-            telemetry.addLine("=== LOCALIZATION ===");
+            telemetry.addLine("=== locaizaion ===");
 
             telemetry.addData("Pinpoint",
                     pinpoint.getDeviceStatus());
@@ -480,26 +480,26 @@ public class Reg extends LinearOpMode {
             telemetry.addData("Field Side",
                     calibrated
                             ? (topSide ? "TOP" : "BOTTOM")
-                            : "UNKNOWN");
+                            : "notdonetet");
 
             telemetry.addData("Robot X", "%.2f", robotX);
             telemetry.addData("Robot Y", "%.2f", robotY);
 
-            telemetry.addData("Robot Heading",
+            telemetry.addData("bot Heading",
                     "%.2f", robotHeading);
 
             telemetry.addData("IMU Heading",
                     "%.2f", Math.toDegrees(botHeading));
 
-            telemetry.addLine("=== AIMING ===");
+            telemetry.addLine("=== aim ===");
 
 
 
             telemetry.addData("Currently Aiming", aiming);
             telemetry.addData("Aim Available", aimAvailable);
 
-            telemetry.addData("Goal X", "%.2f", goalX);
-            telemetry.addData("Goal Y", "%.2f", goalY);
+            telemetry.addData(" Xpos gal", "%.2f", goalX);
+            telemetry.addData("Ypos goal", "%.2f", goalY);
 
             telemetry.addData("Distance",
                     "%.2f", distance);
@@ -507,7 +507,7 @@ public class Reg extends LinearOpMode {
             telemetry.addData("Geometric Heading",
                     "%.2f", geometricHeading);
 
-            telemetry.addData("Regression Correction",
+            telemetry.addData("Regression correc",
                     "%.2f", correction);
 
             telemetry.addData("Target Heading",
@@ -516,16 +516,9 @@ public class Reg extends LinearOpMode {
 
 
             telemetry.addData("Aligned", aligned);
-            telemetry.addData("Turn Power", "%.3f", rx);
+            telemetry.addData("Turn Powr", "%.3f", rx);
 
-            telemetry.addLine("=== SHOOTER ===");
 
-            telemetry.addData("Outtake 1", outtake);
-            telemetry.addData("Outtake 2", outtake2);
-            telemetry.addData("Shooter Ready", shooterReady);
-            telemetry.addData("Transfer", transfer.getPower());
-            telemetry.addData("Gate", gate.getPosition());
-            telemetry.addData("RGB", rgbLight.getPosition());
 
             telemetry.update();
         }

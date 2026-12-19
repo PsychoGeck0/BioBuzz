@@ -543,7 +543,7 @@ public class RegWithVel extends LinearOpMode {
             backRightMotor.setPower(
                     backRightPower / denominator);
 
-            telemetry.addLine("=== LOCALIZATION ===");
+            telemetry.addLine("=== localization ===");
 
             telemetry.addData("Pinpoint",
                     pinpoint.getDeviceStatus());
@@ -553,28 +553,23 @@ public class RegWithVel extends LinearOpMode {
             telemetry.addData("Field Side",
                     calibrated
                             ? (topSide ? "TOP" : "BOTTOM")
-                            : "UNKNOWN");
+                            : "notdoneyet");
 
-            telemetry.addData("Robot X", "%.2f", robotX);
-            telemetry.addData("Robot Y", "%.2f", robotY);
+            telemetry.addData(" Xpos", "%.2f", robotX);
+            telemetry.addData("Ypos", "%.2f", robotY);
 
-            telemetry.addData("Robot Heading",
+            telemetry.addData("bot Heading",
                     "%.2f", robotHeading);
 
             telemetry.addData("IMU Heading",
                     "%.2f", Math.toDegrees(botHeading));
 
-            telemetry.addData("Goal X", "%.2f", goalX);
-            telemetry.addData("Goal Y", "%.2f", goalY);
+            telemetry.addData("Xpos goal", "%.2f", goalX);
+            telemetry.addData("Ypos goal", "%.2f", goalY);
 
-            telemetry.addLine("=== AIMING ===");
+            telemetry.addLine("=== aim ===");
 
-            telemetry.addData("Auto Aim Enabled",
-                    autoAimEnabled);
 
-            telemetry.addData("Currently Aiming", aiming);
-
-            telemetry.addData("Aim Available", aimAvailable);
 
             telemetry.addData("Geometric Heading",
                     "%.2f", geometricHeading);
@@ -585,8 +580,7 @@ public class RegWithVel extends LinearOpMode {
             telemetry.addData("Target Heading",
                     "%.2f", targetHeading);
 
-            telemetry.addData("Heading Error",
-                    "%.2f", headingError);
+
 
             telemetry.addData("Aligned", aligned);
 
@@ -597,8 +591,6 @@ public class RegWithVel extends LinearOpMode {
             telemetry.addData("Auto Velocity Enabled",
                     autoVelocityEnabled);
 
-            telemetry.addData("Velocity Available",
-                    velocityAvailable);
 
             telemetry.addData("Distance",
                     "%.2f inches", distance);
@@ -618,15 +610,6 @@ public class RegWithVel extends LinearOpMode {
             telemetry.addData("Maximum Velocity",
                     "%.2f", Max);
 
-            telemetry.addLine("=== SHOOTER ===");
-
-            telemetry.addData("Outtake 1", "%.2f", outtake);
-            telemetry.addData("Outtake 2", "%.2f", outtake2);
-
-            telemetry.addData("Shooter Ready", shooterReady);
-            telemetry.addData("Transfer", transfer.getPower());
-            telemetry.addData("Gate", gate.getPosition());
-            telemetry.addData("RGB", rgbLight.getPosition());
 
             telemetry.update();
         }
